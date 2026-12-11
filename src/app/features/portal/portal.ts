@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -8,25 +8,35 @@ import {
   ESTADOS_DEPARTAMENTO,
   Edificio,
   EstadoDepartamento,
+  RegistroLog,
   ResumenInmuebles,
   claseBadgeEstado,
+  resolverTabTeclado,
 } from '../../core/models';
+import { ActividadService } from '../../core/services/actividad.service';
 import { DepartamentoService } from '../../core/services/departamento.service';
 import { EdificioService } from '../../core/services/edificio.service';
 import { NotificacionService } from '../../core/services/notificacion.service';
 
+export type PortalTab = 'catalogo' | 'edificios' | 'digital' | 'bitacora';
+
 @Component({
   selector: 'app-portal',
-  imports: [RouterLink, FormsModule, CurrencyPipe],
+  imports: [RouterLink, FormsModule, CurrencyPipe, DatePipe],
   templateUrl: './portal.html',
 })
 export class Portal implements OnInit {
   private readonly deptoService = inject(DepartamentoService);
   private readonly edificioService = inject(EdificioService);
+  private readonly actividadService = inject(ActividadService);
   private readonly notificaciones = inject(NotificacionService);
+
+  protected readonly tabActivo = signal<PortalTab>('catalogo');
+  protected readonly ordenTabs: readonly PortalTab[] = ['catalogo', 'edificios', 'digital', 'bitacora'];
 
   protected readonly edificios = signal<Edificio[]>([]);
   protected readonly departamentos = signal<Departamento[]>([]);
+  protected readonly logsRecientes = signal<RegistroLog[]>([]);
   protected readonly resumen = signal<ResumenInmuebles | null>(null);
   protected readonly cargando = signal(true);
 
@@ -36,7 +46,6 @@ export class Portal implements OnInit {
   protected readonly procesandoId = signal<number | null>(null);
 
   protected readonly estadoOpciones = ESTADOS_DEPARTAMENTO;
-
   protected readonly skeletonArray = [1, 2, 3, 4, 5, 6];
   protected readonly skeletonEdificios = [1, 2, 3, 4];
 
@@ -63,17 +72,30 @@ export class Portal implements OnInit {
     this.cargarTodo();
   }
 
+  protected seleccionarTab(tab: PortalTab): void {
+    this.tabActivo.set(tab);
+  }
+
+  protected onTabKeydown(event: KeyboardEvent): void {
+    const siguiente = resolverTabTeclado(event, this.ordenTabs, this.tabActivo());
+    if (siguiente) {
+      this.tabActivo.set(siguiente);
+    }
+  }
+
   protected cargarTodo(): void {
     this.cargando.set(true);
     forkJoin({
       edificios: this.edificioService.listar(),
       departamentos: this.deptoService.listar(),
       resumen: this.deptoService.resumen(),
+      logs: this.actividadService.listar(),
     }).subscribe({
-      next: ({ edificios, departamentos, resumen }) => {
+      next: ({ edificios, departamentos, resumen, logs }) => {
         this.edificios.set(edificios);
         this.departamentos.set(departamentos);
         this.resumen.set(resumen);
+        this.logsRecientes.set(logs.slice(0, 12));
         this.cargando.set(false);
       },
       error: (err) => {
@@ -83,12 +105,29 @@ export class Portal implements OnInit {
     });
   }
 
+  protected refrescarLogs(): void {
+    this.actividadService.listar().subscribe({
+      next: (logs) => this.logsRecientes.set(logs.slice(0, 12)),
+      error: (err) => this.notificaciones.errorHttp(err),
+    });
+  }
+
+  protected logExportUrl(): string {
+    return this.actividadService.exportarUrl();
+  }
+
+  protected porcentajeOcupacion(e: Edificio): number {
+    if (e.cantidadDepartamentos <= 0) return 0;
+    return Math.min(100, Math.round((e.departamentosRegistrados / e.cantidadDepartamentos) * 100));
+  }
+
   protected seleccionarEstado(estado: 'TODOS' | EstadoDepartamento): void {
     this.filtroEstado.set(estado);
   }
 
-  protected seleccionarEdificio(idEdificio: number | ''): void {
+  protected seleccionarEdificioYVerCatalogo(idEdificio: number): void {
     this.filtroEdificio.set(this.filtroEdificio() === idEdificio ? '' : idEdificio);
+    this.tabActivo.set('catalogo');
   }
 
   protected limpiarFiltros(): void {
@@ -114,7 +153,7 @@ export class Portal implements OnInit {
     this.deptoService.alquilar(depto.idDepartamento).subscribe({
       next: (actualizado) => {
         this.actualizarListaLocal(actualizado);
-        this.refrescarResumen();
+        this.refrescarResumenYLogs();
         this.notificaciones.exito(`Departamento #${actualizado.idDepartamento} marcado como Alquilado.`);
       },
       error: (err) => this.notificaciones.errorHttp(err),
@@ -127,7 +166,7 @@ export class Portal implements OnInit {
     this.deptoService.liberar(depto.idDepartamento).subscribe({
       next: (actualizado) => {
         this.actualizarListaLocal(actualizado);
-        this.refrescarResumen();
+        this.refrescarResumenYLogs();
         this.notificaciones.exito(`Departamento #${actualizado.idDepartamento} disponible nuevamente.`);
       },
       error: (err) => this.notificaciones.errorHttp(err),
@@ -141,10 +180,8 @@ export class Portal implements OnInit {
     );
   }
 
-  private refrescarResumen(): void {
-    this.deptoService.resumen().subscribe({
-      next: (r) => this.resumen.set(r),
-      error: () => {},
-    });
+  private refrescarResumenYLogs(): void {
+    this.deptoService.resumen().subscribe({ next: (r) => this.resumen.set(r), error: () => {} });
+    this.refrescarLogs();
   }
 }

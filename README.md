@@ -1,14 +1,14 @@
-# Residencial Gestión UI
+# Áurea Inmobiliaria UI
 
-Interfaz web en **Angular 22** + **Bootstrap 5** (standalone components, signals, `@if`/`@for`, Reactive Forms, skeletons semánticos `aria-busy="true"`) para administrar **Edificios y Departamentos** consumiendo la API Spring Boot + JPA (`biblioteca-api`).
+Interfaz web en **Angular 22** + **Bootstrap 5** (standalone components, signals, `@if`/`@for`, Reactive Forms, pestañas ARIA `tablist`, skeletons semánticos `aria-busy="true"` y marca gráfica inmobiliaria) para administrar **Edificios y Departamentos** consumiendo [`biblioteca-api`](../biblioteca-api).
 
 **Autor del modelo:** HUAMANI YATACO, CRISTHIAN FELIX
 
 ## Pantallas
 
-- **Portal inmobiliario (`/`)**: landing con hero ilustrado WebP, métricas en vivo, tarjetas de edificios administrados, buscador y filtros por edificio y estado (`DISPONIBLE`, `ALQUILADO`, `RESERVADO`, `MANTENIMIENTO`), tarjetas de departamentos y footer multi-columna.
-- **Detalle y visor digital (`/departamentos/:id`)**: ficha completa (`habitaciones`, `baños`, `precioAlquiler`, `estado`, edificio, encargado y teléfono), lectura en línea de archivos TXT/MD/PDF/imagen, descarga de foto WebP y adjunto binario.
-- **Estadísticas (`/panel`)**: indicadores globales, ocupación por edificio con barra de progreso y listado de unidades recientes.
+- **Portal inmobiliario (`/`)**: landing con hero WebP, pestañas (`Catálogo de departamentos`, `Edificios y encargados`, `Fotos WebP y contratos`, `Bitácora de actividad`), filtros y footer multi-columna.
+- **Detalle y visor digital (`/departamentos/:id`)**: ficha completa (`habitaciones`, `baños`, `precioAlquiler`, `estado`, edificio, encargado y teléfono) y pestañas para lector TXT/MD/PDF/imagen, datos del edificio y bitácora del inmueble.
+- **Panel y Logs (`/panel`, `/panel?tab=logs`)**: indicadores globales, ocupación por edificio, registro de actividad y descarga de `bitacora-inmobiliaria.log`.
 - **Departamentos (`/departamentos`, `/departamentos/nuevo`, `/departamentos/:id/editar`)**: listado responsivo con filtros, alquiler/liberación rápida, formulario validado con conversión automática de imágenes a **WebP** en el navegador y subida de fichas/contratos.
 - **Edificios (`/edificios`, `/edificios/nuevo`, `/edificios/:id/editar`)**: gestión de `direccion`, `telefono`, `encargado`, `cantidadDepartamentos`, foto de fachada WebP y control de capacidad.
 

@@ -1,141 +1,256 @@
 <section class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div>
-    <h1 class="h2 fw-bold mb-1">Estadísticas inmobiliarias</h1>
+    <h1 class="h2 fw-bold mb-1">Panel inmobiliario y bitácora (.log)</h1>
     <p class="text-body-secondary mb-0">
-      Resumen general de edificios, disponibilidad, ocupación y rentas mensuales registradas.
+      Resumen general de edificios, disponibilidad, rentas mensuales y auditoría de operaciones.
     </p>
   </div>
-  <div class="d-flex gap-2">
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" [href]="exportarLogsUrl()">
+      <i class="bi bi-file-earmark-arrow-down me-1" aria-hidden="true"></i>Descargar .log
+    </a>
     <a class="btn btn-outline-primary" routerLink="/edificios/nuevo">Nuevo edificio</a>
     <a class="btn btn-primary" routerLink="/departamentos/nuevo">Nuevo departamento</a>
   </div>
 </section>
 
-<p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando estadísticas…' : '' }}</p>
+<div class="inmo-tablist shadow-sm" role="tablist" aria-label="Vistas del panel de control">
+  <button
+    type="button"
+    role="tab"
+    id="panel-tab-resumen"
+    class="inmo-tab"
+    [attr.aria-selected]="tabActivo() === 'resumen'"
+    [attr.tabindex]="tabActivo() === 'resumen' ? 0 : -1"
+    (click)="seleccionarTab('resumen')"
+    (keydown)="onTabKeydown($event)"
+  >
+    <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+    <span>Estadísticas y ocupación</span>
+  </button>
+  <button
+    type="button"
+    role="tab"
+    id="panel-tab-logs"
+    class="inmo-tab"
+    [attr.aria-selected]="tabActivo() === 'logs'"
+    [attr.tabindex]="tabActivo() === 'logs' ? 0 : -1"
+    (click)="seleccionarTab('logs')"
+    (keydown)="onTabKeydown($event)"
+  >
+    <i class="bi bi-terminal" aria-hidden="true"></i>
+    <span>Bitácora de actividad ({{ logs().length }})</span>
+  </button>
+</div>
 
-@if (cargando()) {
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4 skeleton" aria-busy="true" inert aria-hidden="true">
-    @for (s of skeletonStats; track s) {
-      <div class="col">
-        <div class="card shadow-sm border-0 p-3">
-          <span class="stat-label small text-body-secondary">Indicador</span>
-          <strong class="stat-value fs-3 mt-1">100</strong>
+<div role="tabpanel" aria-labelledby="panel-tab-resumen" [hidden]="tabActivo() !== 'resumen'">
+  <div class="pt-4">
+    <p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando estadísticas…' : '' }}</p>
+
+    @if (cargando()) {
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4 skeleton" aria-busy="true" inert aria-hidden="true">
+        @for (s of skeletonStats; track s) {
+          <div class="col">
+            <div class="card shadow-sm border-0 p-3">
+              <span class="stat-label small text-body-secondary">Indicador</span>
+              <strong class="stat-value fs-3 mt-1">100</strong>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (resumen(); as r) {
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4">
+        <div class="col">
+          <div class="card shadow-sm border-0 p-3 h-100">
+            <span class="small text-body-secondary">Edificios</span>
+            <strong class="fs-2 fw-bold text-primary">{{ r.totalEdificios }}</strong>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shadow-sm border-0 p-3 h-100">
+            <span class="small text-body-secondary">Departamentos</span>
+            <strong class="fs-2 fw-bold">{{ r.totalDepartamentos }}</strong>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shadow-sm border-0 p-3 h-100">
+            <span class="small text-body-secondary">Disponibles</span>
+            <strong class="fs-2 fw-bold text-success">{{ r.departamentosDisponibles }}</strong>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shadow-sm border-0 p-3 h-100">
+            <span class="small text-body-secondary">Alquilados</span>
+            <strong class="fs-2 fw-bold text-secondary">{{ r.departamentosAlquilados }}</strong>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shadow-sm border-0 p-3 h-100">
+            <span class="small text-body-secondary">Renta promedio disp.</span>
+            <strong class="fs-4 fw-bold text-primary">{{ r.precioPromedioDisponible | currency:'PEN':'S/ ':'1.0-0' }}</strong>
+            <span class="small text-body-secondary">{{ r.conDocumentoDigital }} fichas digitales en BD</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-12 col-lg-6">
+          <section class="card shadow-sm border-0 h-100" aria-labelledby="ocupacion-heading">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 id="ocupacion-heading" class="h5 fw-bold mb-0">Capacidad por edificio</h2>
+                <a class="small text-decoration-none" routerLink="/edificios">Ver edificios</a>
+              </div>
+              <div class="d-grid gap-3">
+                @for (e of edificios(); track e.idEdificio) {
+                  <div class="border rounded-3 p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                      <div>
+                        <a class="fw-semibold text-decoration-none" [routerLink]="['/departamentos']" [queryParams]="{ idEdificio: e.idEdificio }">
+                          #{{ e.idEdificio }} · {{ e.direccion }}
+                        </a>
+                        <span class="d-block small text-body-secondary">
+                          Encargado: {{ e.encargado }} · Tel: {{ e.telefono }}
+                        </span>
+                      </div>
+                      <span class="badge text-bg-light border text-dark">
+                        {{ e.departamentosRegistrados }} / {{ e.cantidadDepartamentos }}
+                      </span>
+                    </div>
+                    <div class="progress" style="height: 8px;" role="progressbar" [attr.aria-valuenow]="porcentajeOcupacion(e)" aria-valuemin="0" aria-valuemax="100">
+                      <div class="progress-bar" [style.width.%]="porcentajeOcupacion(e)"></div>
+                    </div>
+                  </div>
+                } @empty {
+                  <p class="text-body-secondary mb-0">No hay edificios registrados.</p>
+                }
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <section class="card shadow-sm border-0 h-100" aria-labelledby="recientes-heading">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 id="recientes-heading" class="h5 fw-bold mb-0">Unidades recientes</h2>
+                <a class="small text-decoration-none" routerLink="/departamentos">Ver todos</a>
+              </div>
+              <ul class="list-group list-group-flush">
+                @for (d of recientes(); track d.idDepartamento) {
+                  <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                      <a class="fw-semibold text-decoration-none" [routerLink]="['/departamentos', d.idDepartamento]">
+                        Depto #{{ d.idDepartamento }} · {{ d.edificioDireccion }}
+                      </a>
+                      <span class="d-block small text-body-secondary">
+                        {{ d.cantidadHabitaciones }} hab. · {{ d.cantidadBanos }} baños · {{ d.precioAlquiler | currency:'PEN':'S/ ':'1.2-2' }}
+                      </span>
+                    </div>
+                    <span class="badge rounded-pill" [class]="badge(d.estado)">{{ d.estadoEtiqueta }}</span>
+                  </li>
+                } @empty {
+                  <li class="list-group-item px-0 text-body-secondary">Sin departamentos registrados.</li>
+                }
+              </ul>
+
+              @if (enMantenimiento().length > 0) {
+                <hr />
+                <h3 class="h6 fw-bold mb-2">Reservados o en mantenimiento ({{ enMantenimiento().length }})</h3>
+                <div class="d-flex flex-wrap gap-2">
+                  @for (m of enMantenimiento(); track m.idDepartamento) {
+                    <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/departamentos', m.idDepartamento]">
+                      Depto #{{ m.idDepartamento }} ({{ m.estadoEtiqueta }})
+                    </a>
+                  }
+                </div>
+              }
+            </div>
+          </section>
         </div>
       </div>
     }
   </div>
-} @else if (resumen(); as r) {
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4">
-    <div class="col">
-      <div class="card shadow-sm border-0 p-3 h-100">
-        <span class="small text-body-secondary">Edificios</span>
-        <strong class="fs-2 fw-bold text-primary">{{ r.totalEdificios }}</strong>
-      </div>
-    </div>
-    <div class="col">
-      <div class="card shadow-sm border-0 p-3 h-100">
-        <span class="small text-body-secondary">Departamentos</span>
-        <strong class="fs-2 fw-bold">{{ r.totalDepartamentos }}</strong>
-      </div>
-    </div>
-    <div class="col">
-      <div class="card shadow-sm border-0 p-3 h-100">
-        <span class="small text-body-secondary">Disponibles</span>
-        <strong class="fs-2 fw-bold text-success">{{ r.departamentosDisponibles }}</strong>
-      </div>
-    </div>
-    <div class="col">
-      <div class="card shadow-sm border-0 p-3 h-100">
-        <span class="small text-body-secondary">Alquilados</span>
-        <strong class="fs-2 fw-bold text-secondary">{{ r.departamentosAlquilados }}</strong>
-      </div>
-    </div>
-    <div class="col">
-      <div class="card shadow-sm border-0 p-3 h-100">
-        <span class="small text-body-secondary">Renta promedio disp.</span>
-        <strong class="fs-4 fw-bold text-primary">{{ r.precioPromedioDisponible | currency:'PEN':'S/ ':'1.0-0' }}</strong>
-        <span class="small text-body-secondary">{{ r.conDocumentoDigital }} fichas digitales en BD</span>
-      </div>
-    </div>
-  </div>
+</div>
 
-  <div class="row g-4">
-    <div class="col-12 col-lg-6">
-      <section class="card shadow-sm border-0 h-100" aria-labelledby="ocupacion-heading">
-        <div class="card-body p-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 id="ocupacion-heading" class="h5 fw-bold mb-0">Capacidad por edificio</h2>
-            <a class="small text-decoration-none" routerLink="/edificios">Ver edificios</a>
+<div role="tabpanel" aria-labelledby="panel-tab-logs" [hidden]="tabActivo() !== 'logs'">
+  <div class="pt-4">
+    <form class="card shadow-sm border-0 mb-3" (ngSubmit)="buscarLogs()">
+      <div class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md-4">
+            <label for="log-modulo" class="form-label small fw-semibold mb-1">Módulo</label>
+            <select
+              id="log-modulo"
+              name="modulo"
+              class="form-select"
+              [ngModel]="filtroModulo()"
+              (ngModelChange)="filtroModulo.set($event); buscarLogs()"
+            >
+              <option value="">Todos los módulos</option>
+              <option value="EDIFICIO">Edificios</option>
+              <option value="DEPARTAMENTO">Departamentos</option>
+              <option value="ARCHIVO">Fotos WebP y Documentos</option>
+              <option value="SISTEMA">Sistema y Exportaciones</option>
+            </select>
           </div>
-          <div class="d-grid gap-3">
-            @for (e of edificios(); track e.idEdificio) {
-              <div class="border rounded-3 p-3">
-                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                  <div>
-                    <a class="fw-semibold text-decoration-none" [routerLink]="['/departamentos']" [queryParams]="{ idEdificio: e.idEdificio }">
-                      #{{ e.idEdificio }} · {{ e.direccion }}
-                    </a>
-                    <span class="d-block small text-body-secondary">
-                      Encargado: {{ e.encargado }} · Tel: {{ e.telefono }}
-                    </span>
-                  </div>
-                  <span class="badge text-bg-light border text-dark">
-                    {{ e.departamentosRegistrados }} / {{ e.cantidadDepartamentos }}
-                  </span>
-                </div>
-                <div class="progress" style="height: 8px;" role="progressbar" [attr.aria-valuenow]="porcentajeOcupacion(e)" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-bar" [style.width.%]="porcentajeOcupacion(e)"></div>
-                </div>
-              </div>
-            } @empty {
-              <p class="text-body-secondary mb-0">No hay edificios registrados.</p>
-            }
+          <div class="col-12 col-md-5">
+            <label for="log-q" class="form-label small fw-semibold mb-1">Buscar en detalle o acción</label>
+            <input
+              id="log-q"
+              name="q"
+              type="search"
+              class="form-control"
+              placeholder="CREADO, ALQUILADO, WebP, Larco…"
+              [ngModel]="filtroLogTexto()"
+              (ngModelChange)="filtroLogTexto.set($event)"
+            />
+          </div>
+          <div class="col-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1" [disabled]="cargandoLogs()">Filtrar</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="limpiarLogs()">Limpiar</button>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </form>
 
-    <div class="col-12 col-lg-6">
-      <section class="card shadow-sm border-0 h-100" aria-labelledby="recientes-heading">
-        <div class="card-body p-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 id="recientes-heading" class="h5 fw-bold mb-0">Unidades recientes</h2>
-            <a class="small text-decoration-none" routerLink="/departamentos">Ver todos</a>
-          </div>
-          <ul class="list-group list-group-flush">
-            @for (d of recientes(); track d.idDepartamento) {
-              <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
-                <div>
-                  <a class="fw-semibold text-decoration-none" [routerLink]="['/departamentos', d.idDepartamento]">
-                    Depto #{{ d.idDepartamento }} · {{ d.edificioDireccion }}
-                  </a>
-                  <span class="d-block small text-body-secondary">
-                    {{ d.cantidadHabitaciones }} hab. · {{ d.cantidadBanos }} baños · {{ d.precioAlquiler | currency:'PEN':'S/ ':'1.2-2' }}
-                  </span>
-                </div>
-                <span class="badge rounded-pill" [class]="badge(d.estado)">{{ d.estadoEtiqueta }}</span>
-              </li>
-            } @empty {
-              <li class="list-group-item px-0 text-body-secondary">Sin departamentos registrados.</li>
-            }
-          </ul>
-
-          @if (enMantenimiento().length > 0) {
-            <hr />
-            <h3 class="h6 fw-bold mb-2">Reservados o en mantenimiento ({{ enMantenimiento().length }})</h3>
-            <div class="d-flex flex-wrap gap-2">
-              @for (m of enMantenimiento(); track m.idDepartamento) {
-                <a
-                  class="btn btn-sm btn-outline-secondary"
-                  [routerLink]="['/departamentos', m.idDepartamento]"
-                >
-                  Depto #{{ m.idDepartamento }} ({{ m.estadoEtiqueta }})
-                </a>
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+        <span class="fw-bold">Eventos registrados ({{ logs().length }})</span>
+        <a class="btn btn-sm btn-primary" [href]="exportarLogsUrl()">
+          <i class="bi bi-download me-1" aria-hidden="true"></i>Generar archivo bitacora-inmobiliaria.log
+        </a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Tabla de logs">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Fecha / Hora</th>
+                <th scope="col">Módulo</th>
+                <th scope="col">Acción</th>
+                <th scope="col">Referencia</th>
+                <th scope="col">Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (log of logs(); track log.id) {
+                <tr>
+                  <td class="mono text-nowrap">{{ log.fechaHora | date:'yyyy-MM-dd HH:mm:ss' }}</td>
+                  <td><span class="badge text-bg-light border text-dark">{{ log.modulo }}</span></td>
+                  <td><strong class="mono text-primary">{{ log.accion }}</strong></td>
+                  <td>{{ log.referencia }}</td>
+                  <td class="text-body-secondary">{{ log.detalle }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="text-center py-4 text-body-secondary">Sin eventos para el filtro aplicado.</td>
+                </tr>
               }
-            </div>
-          }
+            </tbody>
+          </table>
         </div>
-      </section>
+      </div>
     </div>
   </div>
-}
+</div>

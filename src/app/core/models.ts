@@ -83,6 +83,17 @@ export interface ApiError {
   fieldErrors: Record<string, string>;
 }
 
+export interface RegistroLog {
+  id: number;
+  modulo: string;
+  accion: string;
+  entidadId: number | null;
+  referencia: string;
+  detalle: string;
+  nivel: string;
+  fechaHora: string;
+}
+
 export const ESTADOS_DEPARTAMENTO: readonly { codigo: EstadoDepartamento; etiqueta: string; icono: string }[] = [
   { codigo: 'DISPONIBLE', etiqueta: 'Disponible', icono: 'bi-check-circle' },
   { codigo: 'ALQUILADO', etiqueta: 'Alquilado', icono: 'bi-key' },
@@ -99,4 +110,25 @@ const BADGE_POR_ESTADO: Record<EstadoDepartamento, string> = {
 
 export function claseBadgeEstado(estado: EstadoDepartamento): string {
   return BADGE_POR_ESTADO[estado] ?? 'text-bg-secondary';
+}
+
+/** Calcula el siguiente tab al pulsar flechas horizontales dentro de un tablist ARIA. */
+export function resolverTabTeclado<T extends string>(
+  event: KeyboardEvent,
+  orden: readonly T[],
+  actual: T,
+): T | null {
+  const idx = orden.indexOf(actual);
+  if (idx < 0) return null;
+  let destino: number | null = null;
+  if (event.key === 'ArrowRight') destino = (idx + 1) % orden.length;
+  else if (event.key === 'ArrowLeft') destino = (idx - 1 + orden.length) % orden.length;
+  else if (event.key === 'Home') destino = 0;
+  else if (event.key === 'End') destino = orden.length - 1;
+  if (destino === null) return null;
+  event.preventDefault();
+  const list = (event.currentTarget as HTMLElement)?.closest('[role="tablist"]');
+  const botones = list?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  botones?.[destino]?.focus();
+  return orden[destino];
 }

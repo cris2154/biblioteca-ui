@@ -2,8 +2,19 @@
   <nav class="navbar navbar-expand-lg navbar-dark topbar-bg shadow-sm" aria-label="Principal">
     <div class="container-xl">
       <a class="navbar-brand fw-bold d-flex align-items-center gap-2" routerLink="/" (click)="menuAbierto.set(false)">
-        <i class="bi bi-buildings-fill text-warning" aria-hidden="true"></i>
-        <span>Residencial Gestión</span>
+        <svg class="brand-monogram" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#145c57"/>
+          <rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#e2b659" stroke-width="2.2"/>
+          <path d="M16 50V22l12-8 12 8v28M34 50V14l14 6v30" fill="none" stroke="#f7f6f2" stroke-width="2.8" stroke-linejoin="round"/>
+          <rect x="22" y="25" width="4" height="4" fill="#e2b659"/>
+          <rect x="30" y="25" width="4" height="4" fill="#e2b659"/>
+          <rect x="40" y="27" width="4" height="4" fill="#e2b659"/>
+          <path d="M12 50h40" stroke="#e2b659" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span class="d-flex flex-column lh-1">
+          <span>Áurea Inmobiliaria</span>
+          <small class="text-white-50 fw-normal" style="font-size: 0.68rem; letter-spacing: 0.06em;">EDIFICIOS Y DEPARTAMENTOS</small>
+        </span>
       </a>
 
       <button
@@ -20,27 +31,27 @@
       <div id="nav-principal" class="collapse navbar-collapse" [class.show]="menuAbierto()">
         <ul class="navbar-nav ms-auto gap-1 mt-2 mt-lg-0">
           <li class="nav-item">
-            <a class="nav-link px-3 rounded-2" routerLink="/" routerLinkActive="active bg-white text-dark fw-semibold"
+            <a class="nav-link px-3 rounded-2" routerLink="/" routerLinkActive="active fw-semibold"
                [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
               <i class="bi bi-compass me-1" aria-hidden="true"></i>Portal
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link px-3 rounded-2" routerLink="/departamentos" routerLinkActive="active bg-white text-dark fw-semibold"
+            <a class="nav-link px-3 rounded-2" routerLink="/departamentos" routerLinkActive="active fw-semibold"
                ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
               <i class="bi bi-door-open me-1" aria-hidden="true"></i>Departamentos
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link px-3 rounded-2" routerLink="/edificios" routerLinkActive="active bg-white text-dark fw-semibold"
+            <a class="nav-link px-3 rounded-2" routerLink="/edificios" routerLinkActive="active fw-semibold"
                ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
               <i class="bi bi-building me-1" aria-hidden="true"></i>Edificios
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link px-3 rounded-2" routerLink="/panel" routerLinkActive="active bg-white text-dark fw-semibold"
+            <a class="nav-link px-3 rounded-2" routerLink="/panel" routerLinkActive="active fw-semibold"
                ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
-              <i class="bi bi-bar-chart me-1" aria-hidden="true"></i>Estadísticas
+              <i class="bi bi-journal-code me-1" aria-hidden="true"></i>Panel y Logs
             </a>
           </li>
         </ul>
@@ -48,6 +59,10 @@
     </div>
   </nav>
 </header>
+
+<div class="inmo-watermark-backdrop" aria-hidden="true">
+  ÁUREA INMOBILIARIA · HUAMANI YATACO, CRISTHIAN FELIX
+</div>
 
 <main class="container-xl py-4 flex-grow-1">
   <router-outlet />
@@ -58,12 +73,16 @@
     <div class="row g-4">
       <div class="col-12 col-lg-4">
         <a class="text-white text-decoration-none fw-bold fs-5 d-inline-flex align-items-center gap-2 mb-2" routerLink="/">
-          <i class="bi bi-buildings-fill text-warning" aria-hidden="true"></i>
-          <span>Residencial Gestión</span>
+          <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#145c57"/>
+            <rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#e2b659" stroke-width="2.4"/>
+            <path d="M16 50V22l12-8 12 8v28M34 50V14l14 6v30" fill="none" stroke="#f7f6f2" stroke-width="2.8" stroke-linejoin="round"/>
+          </svg>
+          <span>Áurea Inmobiliaria</span>
         </a>
         <p class="text-secondary small mb-0">
-          Plataforma inmobiliaria para administrar edificios y departamentos en alquiler:
-          capacidad por edificio, encargado, habitaciones, baños, renta mensual, fotos WebP y contratos digitales en línea.
+          Plataforma inmobiliaria con marca propia para gestionar edificios, departamentos en alquiler,
+          galerías WebP optimizadas en BD, lectura de contratos y generación de bitácora <code>.log</code>.
         </p>
       </div>
 
@@ -71,37 +90,36 @@
         <h3 class="h6 text-uppercase text-white-50 mb-3">Explorar</h3>
         <ul class="list-unstyled d-grid gap-2 small mb-0">
           <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/">Portal inmobiliario</a></li>
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/departamentos">Catálogo de departamentos</a></li>
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/edificios">Directorio de edificios</a></li>
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/panel">Estadísticas en vivo</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/departamentos">Departamentos</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/edificios">Edificios</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/panel" [queryParams]="{ tab: 'logs' }">Bitácora y Logs</a></li>
         </ul>
       </div>
 
       <div class="col-6 col-md-4 col-lg-3">
-        <h3 class="h6 text-uppercase text-white-50 mb-3">Gestión y archivos</h3>
+        <h3 class="h6 text-uppercase text-white-50 mb-3">Operaciones</h3>
         <ul class="list-unstyled d-grid gap-2 small mb-0">
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/departamentos/nuevo">Registrar departamento + WebP</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/departamentos/nuevo">Nuevo departamento + WebP</a></li>
           <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/edificios/nuevo">Registrar edificio</a></li>
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/" fragment="edificios-destacados">Edificios administrados</a></li>
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/" fragment="documentos-digitales">Fichas y contratos en BD</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/panel">Estadísticas de ocupación</a></li>
         </ul>
       </div>
 
       <div class="col-12 col-md-4 col-lg-3">
-        <h3 class="h6 text-uppercase text-white-50 mb-3">Proyecto y autor</h3>
+        <h3 class="h6 text-uppercase text-white-50 mb-3">Autoría y arquitectura</h3>
         <ul class="list-unstyled d-grid gap-2 small text-secondary mb-0">
           <li><strong class="text-light">Autor:</strong> HUAMANI YATACO, CRISTHIAN FELIX</li>
-          <li><strong class="text-light">Modelo:</strong> Edificio · Departamento (1:N)</li>
+          <li><strong class="text-light">Modelo:</strong> Edificio · Departamento · Logs</li>
           <li><strong class="text-light">Stack:</strong> Spring Boot 4 + JPA · Angular 22 · Bootstrap 5</li>
-          <li><strong class="text-light">Almacenamiento:</strong> WebP y adjuntos binarios en BD</li>
+          <li><strong class="text-light">Bitácora:</strong> Exportación directa a <code>.log</code></li>
         </ul>
       </div>
     </div>
 
     <div class="border-top border-secondary pt-3 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
-      <span>© 2026 Residencial Gestión · Huamani Yataco, Cristhian Felix</span>
+      <span>© 2026 Áurea Inmobiliaria · HUAMANI YATACO, CRISTHIAN FELIX</span>
       <span class="d-inline-flex align-items-center gap-2 text-light">
-        <span class="status-dot" aria-hidden="true"></span> Portal inmobiliario activo
+        <span class="status-dot" aria-hidden="true"></span> Portal y bitácora activos
       </span>
     </div>
   </div>

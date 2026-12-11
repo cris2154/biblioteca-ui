@@ -1,13 +1,36 @@
 :root {
-  --bs-primary: #334ec8;
-  --bs-primary-rgb: 51, 78, 200;
-  --bs-body-bg: #f5f6fb;
-  --color-primario: #334ec8;
-  --color-primario-oscuro: #162049;
+  --bs-primary: #145c57;
+  --bs-primary-rgb: 20, 92, 87;
+  --bs-link-color: #0e4f4a;
+  --bs-link-color-rgb: 14, 79, 74;
+  --bs-link-hover-color: #093834;
+  --bs-body-bg: #f6f5f1;
+  --color-primario: #145c57;
+  --color-primario-oscuro: #0f2a2e;
+  --color-dorado: #c99738;
+  --color-dorado-claro: #e2b659;
   --color-superficie: #ffffff;
-  --color-borde: #dfe4f0;
-  --color-texto: #182235;
+  --color-borde: #dedad0;
+  --color-texto: #152223;
   color-scheme: light;
+}
+
+.btn-primary {
+  --bs-btn-bg: #145c57;
+  --bs-btn-border-color: #145c57;
+  --bs-btn-hover-bg: #0e4541;
+  --bs-btn-hover-border-color: #0e4541;
+  --bs-btn-active-bg: #0a3633;
+  --bs-btn-active-border-color: #0a3633;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #145c57;
+  --bs-btn-border-color: #145c57;
+  --bs-btn-hover-bg: #145c57;
+  --bs-btn-hover-border-color: #145c57;
+  --bs-btn-active-bg: #0e4541;
+  --bs-btn-active-border-color: #0e4541;
 }
 
 html {
@@ -19,9 +42,29 @@ html {
   font-size: 0.85rem;
 }
 
-/* ---------- Landing Hero ---------- */
+/* ---------- Landing Hero Inmobiliario ---------- */
 .hero-landing {
-  background: linear-gradient(135deg, #162049 0%, #273c8e 60%, #1e2d6b 100%);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0c2327 0%, #144446 56%, #185852 100%);
+  border: 1px solid rgb(226 182 89 / 0.3);
+}
+
+.hero-landing code {
+  color: #f6d57a;
+}
+
+.hero-watermark-seal {
+  position: absolute;
+  inset-block-end: -22px;
+  inset-inline-end: 18px;
+  font-size: 4.5rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: rgb(226 182 89 / 0.08);
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
 }
 
 .hero-metrics {
@@ -30,13 +73,70 @@ html {
 }
 
 .hero-metric {
-  background: rgb(255 255 255 / 0.11);
-  border: 1px solid rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.09);
+  border: 1px solid rgb(226 182 89 / 0.28);
 }
 
 .hero-visual img {
   aspect-ratio: 16 / 9;
   object-fit: cover;
+}
+
+/* ---------- Pestañas inmobiliarias (WCAG + Bootstrap compatible) ---------- */
+.inmo-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  gap: 0.25rem;
+  border-block-end: 1px solid var(--color-borde);
+  background: var(--color-superficie);
+  border-radius: 0.75rem 0.75rem 0 0;
+  padding-inline: 0.75rem;
+  scroll-snap-type: inline proximity;
+}
+
+.inmo-tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 0;
+  background: transparent;
+  color: #465756;
+  padding: 0.85rem 1rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.inmo-tab:hover {
+  color: var(--color-primario);
+}
+
+.inmo-tab:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: -3px;
+  border-radius: 0.4rem;
+}
+
+.inmo-tab[aria-selected='true'] {
+  color: var(--color-primario-oscuro);
+}
+
+.inmo-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--color-dorado);
+}
+
+@media (forced-colors: active) {
+  .inmo-tab[aria-selected='true']::after {
+    border-block-end-color: Highlight;
+  }
 }
 
 /* ---------- Colecciones y tarjetas ---------- */
@@ -46,8 +146,8 @@ html {
 }
 .collection-card:hover {
   transform: translateY(-2px);
-  border-color: #91a7ff;
-  box-shadow: 0 12px 24px rgb(22 32 73 / 0.1) !important;
+  border-color: var(--color-dorado);
+  box-shadow: 0 12px 24px rgb(15 42 46 / 0.11) !important;
 }
 
 .book-card {
@@ -57,11 +157,11 @@ html {
 }
 .book-card:has(a.card-link:hover) {
   transform: translateY(-2px);
-  border-color: #91a7ff;
-  box-shadow: 0 12px 26px rgb(22 32 73 / 0.11) !important;
+  border-color: var(--color-dorado);
+  box-shadow: 0 12px 26px rgb(15 42 46 / 0.12) !important;
 }
 .book-card:has(a.card-link:focus-visible) {
-  outline: 3px solid #91a7ff;
+  outline: 3px solid var(--color-dorado);
   outline-offset: 2px;
 }
 .book-card a.card-link:focus-visible { outline: none; }
@@ -89,23 +189,32 @@ html {
   overflow: hidden;
 }
 
-/* Portada tipográfica editorial de respaldo */
+/* Tarjeta tipográfica inmobiliaria de respaldo */
 .cover-art {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 1rem;
   color: #fff;
-  background: linear-gradient(145deg, #364fc7, #162049);
+  background: linear-gradient(145deg, #145c57, #0f2a2e);
 }
-.cover-art[data-estado='DISPONIBLE'] { background: linear-gradient(145deg, #087f5b, #1e293b); }
-.cover-art[data-estado='ALQUILADO'] { background: linear-gradient(145deg, #334ec8, #162049); }
-.cover-art[data-estado='RESERVADO'] { background: linear-gradient(145deg, #b45309, #78350f); }
-.cover-art[data-estado='MANTENIMIENTO'] { background: linear-gradient(145deg, #9f1239, #3b0764); }
+.cover-art[data-estado='DISPONIBLE'] { background: linear-gradient(145deg, #145c57, #0f2a2e); }
+.cover-art[data-estado='ALQUILADO'] { background: linear-gradient(145deg, #27496d, #142850); }
+.cover-art[data-estado='RESERVADO'] { background: linear-gradient(145deg, #a6701c, #5c3a06); }
+.cover-art[data-estado='MANTENIMIENTO'] { background: linear-gradient(145deg, #8b2635, #3d0f18); }
 
 .cover-genre { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
 .cover-title { font-size: 1.05rem; line-height: 1.25; }
 .cover-author { font-size: 0.82rem; opacity: 0.9; }
+
+.log-terminal {
+  background: #0d1d20;
+  color: #dbe9e7;
+  font-family: ui-monospace, monospace;
+  font-size: 0.82rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgb(226 182 89 / 0.25);
+}
 
 /* ---------- Detalle, lector y subida ---------- */
 .detail-cover,

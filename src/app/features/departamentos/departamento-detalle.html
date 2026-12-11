@@ -129,56 +129,151 @@
     </div>
   </article>
 
-  <section class="card shadow-sm p-4" aria-labelledby="lector-heading">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-      <div>
-        <h2 id="lector-heading" class="h5 fw-bold mb-1">Ficha técnica, plano o contrato adjunto</h2>
-        @if (d.tieneDocumento) {
-          <p class="small text-body-secondary mb-0">{{ d.documentoNombre }} · {{ d.documentoTipo }} · {{ tamano(d.documentoTamano) }}</p>
-        }
-      </div>
-
-      @if (d.tieneDocumento) {
-        <div class="d-flex flex-wrap gap-2 align-items-center">
-          @if (textoDoc() !== null) {
-            <div class="btn-group btn-group-sm" role="group" aria-label="Tamaño de letra">
-              <button type="button" class="btn btn-outline-secondary" (click)="ajustarFuente(-2)">A-</button>
-              <button type="button" class="btn btn-outline-secondary" (click)="ajustarFuente(2)">A+</button>
-            </div>
-          }
-          @if (blobRawUrl(); as raw) {
-            <a class="btn btn-sm btn-outline-secondary" [href]="raw" target="_blank" rel="noopener">
-              <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Abrir PDF
-            </a>
-          }
-          <a class="btn btn-sm btn-primary" [href]="docDownloadUrl(d)">
-            <i class="bi bi-download me-1" aria-hidden="true"></i>Descargar
-          </a>
-        </div>
-      }
+  <section aria-label="Contenido adicional del departamento">
+    <div class="inmo-tablist shadow-sm" role="tablist" aria-label="Pestañas del departamento">
+      <button
+        type="button"
+        role="tab"
+        id="det-tab-doc"
+        class="inmo-tab"
+        [attr.aria-selected]="tabActivo() === 'documento'"
+        [attr.tabindex]="tabActivo() === 'documento' ? 0 : -1"
+        (click)="seleccionarTab('documento')"
+        (keydown)="onTabKeydown($event)"
+      >
+        <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+        <span>Ficha / Contrato adjunto</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="det-tab-edif"
+        class="inmo-tab"
+        [attr.aria-selected]="tabActivo() === 'edificio'"
+        [attr.tabindex]="tabActivo() === 'edificio' ? 0 : -1"
+        (click)="seleccionarTab('edificio')"
+        (keydown)="onTabKeydown($event)"
+      >
+        <i class="bi bi-building" aria-hidden="true"></i>
+        <span>Edificio y contacto</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="det-tab-logs"
+        class="inmo-tab"
+        [attr.aria-selected]="tabActivo() === 'logs'"
+        [attr.tabindex]="tabActivo() === 'logs' ? 0 : -1"
+        (click)="seleccionarTab('logs')"
+        (keydown)="onTabKeydown($event)"
+      >
+        <i class="bi bi-terminal" aria-hidden="true"></i>
+        <span>Actividad en bitácora ({{ logsDepto().length }})</span>
+      </button>
     </div>
 
-    <p class="loading-status visually-hidden" role="status">{{ cargandoDoc() ? 'Cargando documento…' : '' }}</p>
+    <div role="tabpanel" aria-labelledby="det-tab-doc" [hidden]="tabActivo() !== 'documento'">
+      <section class="card shadow-sm p-4 border-top-0 rounded-top-0" aria-labelledby="lector-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <div>
+            <h2 id="lector-heading" class="h5 fw-bold mb-1">Ficha técnica, plano o contrato adjunto</h2>
+            @if (d.tieneDocumento) {
+              <p class="small text-body-secondary mb-0">{{ d.documentoNombre }} · {{ d.documentoTipo }} · {{ tamano(d.documentoTamano) }}</p>
+            }
+          </div>
 
-    @if (!d.tieneDocumento) {
-      <p class="text-body-secondary mb-0">
-        Este departamento aún no tiene una ficha, plano o contrato adjunto. Puedes subir un PDF, texto (TXT/MD) o imagen desde
-        <a [routerLink]="['/departamentos', d.idDepartamento, 'editar']">Editar departamento</a>.
-      </p>
-    } @else if (cargandoDoc()) {
-      <div class="skeleton reader-skeleton" aria-busy="true" inert aria-hidden="true">
-        <p>Cargando contenido del archivo adjunto del departamento para visualizarlo en pantalla.</p>
+          @if (d.tieneDocumento) {
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              @if (textoDoc() !== null) {
+                <div class="btn-group btn-group-sm" role="group" aria-label="Tamaño de letra">
+                  <button type="button" class="btn btn-outline-secondary" (click)="ajustarFuente(-2)">A-</button>
+                  <button type="button" class="btn btn-outline-secondary" (click)="ajustarFuente(2)">A+</button>
+                </div>
+              }
+              @if (blobRawUrl(); as raw) {
+                <a class="btn btn-sm btn-outline-secondary" [href]="raw" target="_blank" rel="noopener">
+                  <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Abrir PDF
+                </a>
+              }
+              <a class="btn btn-sm btn-primary" [href]="docDownloadUrl(d)">
+                <i class="bi bi-download me-1" aria-hidden="true"></i>Descargar
+              </a>
+            </div>
+          }
+        </div>
+
+        <p class="loading-status visually-hidden" role="status">{{ cargandoDoc() ? 'Cargando documento…' : '' }}</p>
+
+        @if (!d.tieneDocumento) {
+          <p class="text-body-secondary mb-0">
+            Este departamento aún no tiene una ficha, plano o contrato adjunto. Puedes subir un PDF, texto (TXT/MD) o imagen desde
+            <a [routerLink]="['/departamentos', d.idDepartamento, 'editar']">Editar departamento</a>.
+          </p>
+        } @else if (cargandoDoc()) {
+          <div class="skeleton reader-skeleton" aria-busy="true" inert aria-hidden="true">
+            <p>Cargando contenido del archivo adjunto del departamento para visualizarlo en pantalla.</p>
+          </div>
+        } @else if (errorDoc()) {
+          <div class="alert alert-danger mb-0" role="alert">{{ errorDoc() }}</div>
+        } @else if (textoDoc(); as texto) {
+          <pre class="lector-texto" [style.font-size.px]="tamanoFuente()">{{ texto }}</pre>
+        } @else if (pdfDocUrl(); as pdfUrl) {
+          <iframe class="lector-pdf" [src]="pdfUrl" [title]="'Documento PDF de departamento ' + d.idDepartamento"></iframe>
+        } @else if (imagenDocUrl(); as imgUrl) {
+          <img class="lector-imagen" [src]="imgUrl" [alt]="'Plano o imagen de departamento ' + d.idDepartamento" />
+        } @else {
+          <p class="text-body-secondary mb-0">Este formato se puede descargar usando el botón superior.</p>
+        }
+      </section>
+    </div>
+
+    <div role="tabpanel" aria-labelledby="det-tab-edif" [hidden]="tabActivo() !== 'edificio'">
+      <div class="card shadow-sm p-4 border-top-0 rounded-top-0">
+        <h2 class="h5 fw-bold mb-3">Edificio #{{ d.idEdificio }} · {{ d.edificioDireccion }}</h2>
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <div class="border rounded-3 p-3 bg-light-subtle">
+              <span class="small text-body-secondary d-block">Encargado responsable</span>
+              <strong>{{ d.edificioEncargado }}</strong>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="border rounded-3 p-3 bg-light-subtle">
+              <span class="small text-body-secondary d-block">Teléfono de contacto</span>
+              <strong>{{ d.edificioTelefono }}</strong>
+            </div>
+          </div>
+          <div class="col-12 col-md-4 d-flex align-items-center">
+            <a class="btn btn-outline-primary w-100" [routerLink]="['/departamentos']" [queryParams]="{ idEdificio: d.idEdificio }">
+              Ver todos los departamentos de este edificio
+            </a>
+          </div>
+        </div>
       </div>
-    } @else if (errorDoc()) {
-      <div class="alert alert-danger mb-0" role="alert">{{ errorDoc() }}</div>
-    } @else if (textoDoc(); as texto) {
-      <pre class="lector-texto" [style.font-size.px]="tamanoFuente()">{{ texto }}</pre>
-    } @else if (pdfDocUrl(); as pdfUrl) {
-      <iframe class="lector-pdf" [src]="pdfUrl" [title]="'Documento PDF de departamento ' + d.idDepartamento"></iframe>
-    } @else if (imagenDocUrl(); as imgUrl) {
-      <img class="lector-imagen" [src]="imgUrl" [alt]="'Plano o imagen de departamento ' + d.idDepartamento" />
-    } @else {
-      <p class="text-body-secondary mb-0">Este formato se puede descargar usando el botón superior.</p>
-    }
+    </div>
+
+    <div role="tabpanel" aria-labelledby="det-tab-logs" [hidden]="tabActivo() !== 'logs'">
+      <div class="card shadow-sm p-4 border-top-0 rounded-top-0">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="h5 fw-bold mb-0">Historial en bitácora</h2>
+          <a class="btn btn-sm btn-primary" [href]="logExportUrl()">
+            <i class="bi bi-download me-1" aria-hidden="true"></i>Descargar bitacora-inmobiliaria.log
+          </a>
+        </div>
+        <div class="log-terminal p-3">
+          @for (log of logsDepto(); track log.id) {
+            <div class="d-flex flex-wrap gap-2 py-1 border-bottom border-secondary border-opacity-25">
+              <span class="text-warning">{{ log.fechaHora | date:'yyyy-MM-dd HH:mm:ss' }}</span>
+              <span class="badge text-bg-secondary">[{{ log.modulo }}]</span>
+              <strong class="text-info">{{ log.accion }}</strong>
+              <span class="text-white">{{ log.referencia }}</span>
+              <span class="text-white-50">· {{ log.detalle }}</span>
+            </div>
+          } @empty {
+            <p class="mb-0 text-white-50">No se registran eventos recientes para esta unidad.</p>
+          }
+        </div>
+      </div>
+    </div>
   </section>
 }

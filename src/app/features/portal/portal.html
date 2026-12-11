@@ -1,14 +1,15 @@
-<section class="hero-landing rounded-4 p-4 p-lg-5 text-white mb-5 shadow-sm">
-  <div class="row g-4 align-items-center">
+<section class="hero-landing rounded-4 p-4 p-lg-5 text-white mb-4 shadow-sm">
+  <span class="hero-watermark-seal" aria-hidden="true">ÁUREA</span>
+  <div class="row g-4 align-items-center position-relative">
     <div class="col-12 col-lg-7">
       <span class="badge rounded-pill text-bg-light text-dark mb-3 px-3 py-2 text-wrap text-start lh-base mw-100">
-        <i class="bi bi-buildings me-1" aria-hidden="true"></i>
-        Portal inmobiliario · Huamani Yataco, Cristhian Felix
+        <i class="bi bi-award-fill me-1 text-warning" aria-hidden="true"></i>
+        Áurea Inmobiliaria · HUAMANI YATACO, CRISTHIAN FELIX
       </span>
       <h1 class="display-5 fw-bold mb-3">Edificios y departamentos listos para alquiler</h1>
       <p class="lead text-white-50 mb-4">
-        Explora cada edificio con su dirección, encargado y capacidad, consulta habitaciones, baños,
-        precio mensual y estado en tiempo real, sube fotos optimizadas en WebP y lee contratos o fichas en línea.
+        Administra edificios por dirección, encargado y capacidad, consulta habitaciones, baños, renta mensual
+        y estado en tiempo real, sube fotos optimizadas a WebP en base de datos y exporta bitácoras <code>.log</code>.
       </p>
 
       <div class="d-flex flex-wrap gap-2 mb-4">
@@ -76,73 +77,325 @@
           <img
             src="/images/hero-residencial.webp"
             alt="Interior luminoso de un departamento moderno listo para habitar"
-            class="img-fluid rounded-4 shadow-lg w-100 border border-light border-opacity-25"
+            class="img-fluid rounded-4 shadow-lg w-100 border border-warning border-opacity-25"
             width="960"
             height="640"
             fetchpriority="high"
           />
         </picture>
         <figcaption class="small text-white-50 mt-2 text-center">
-          Unidades verificadas con galería WebP almacenada en base de datos.
+          Áurea Inmobiliaria · Galería WebP almacenada en base de datos.
         </figcaption>
       </figure>
     </div>
   </div>
 </section>
 
-<section aria-labelledby="edificios-heading" class="mb-5" id="edificios-destacados">
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-    <div>
-      <h2 id="edificios-heading" class="h4 fw-bold mb-1">Edificios administrados</h2>
-      <p class="text-body-secondary small mb-0">Selecciona un edificio para filtrar sus departamentos o edita su capacidad.</p>
-    </div>
-    <a class="btn btn-sm btn-outline-primary" routerLink="/edificios">
-      Administrar edificios <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-    </a>
+<!-- Pestañas de contenido inmobiliario (ARIA tablist de fila única) -->
+<section aria-label="Espacio de trabajo inmobiliario" class="mb-4">
+  <div
+    class="inmo-tablist shadow-sm"
+    role="tablist"
+    aria-label="Secciones del portal inmobiliario"
+  >
+    <button
+      type="button"
+      role="tab"
+      id="tab-catalogo"
+      class="inmo-tab"
+      [attr.aria-selected]="tabActivo() === 'catalogo'"
+      [attr.tabindex]="tabActivo() === 'catalogo' ? 0 : -1"
+      (click)="seleccionarTab('catalogo')"
+      (keydown)="onTabKeydown($event)"
+    >
+      <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+      <span>Catálogo de departamentos ({{ departamentosFiltrados().length }})</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id="tab-edificios"
+      class="inmo-tab"
+      [attr.aria-selected]="tabActivo() === 'edificios'"
+      [attr.tabindex]="tabActivo() === 'edificios' ? 0 : -1"
+      (click)="seleccionarTab('edificios')"
+      (keydown)="onTabKeydown($event)"
+    >
+      <i class="bi bi-buildings" aria-hidden="true"></i>
+      <span>Edificios y encargados ({{ edificios().length }})</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id="tab-digital"
+      class="inmo-tab"
+      [attr.aria-selected]="tabActivo() === 'digital'"
+      [attr.tabindex]="tabActivo() === 'digital' ? 0 : -1"
+      (click)="seleccionarTab('digital')"
+      (keydown)="onTabKeydown($event)"
+    >
+      <i class="bi bi-file-earmark-richtext" aria-hidden="true"></i>
+      <span>Fotos WebP y contratos</span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id="tab-bitacora"
+      class="inmo-tab"
+      [attr.aria-selected]="tabActivo() === 'bitacora'"
+      [attr.tabindex]="tabActivo() === 'bitacora' ? 0 : -1"
+      (click)="seleccionarTab('bitacora')"
+      (keydown)="onTabKeydown($event)"
+    >
+      <i class="bi bi-terminal" aria-hidden="true"></i>
+      <span>Bitácora de actividad (Logs)</span>
+    </button>
   </div>
 
-  <p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando edificios…' : '' }}</p>
+  <!-- Panel 1: Catálogo de departamentos -->
+  <div role="tabpanel" aria-labelledby="tab-catalogo" [hidden]="tabActivo() !== 'catalogo'">
+    <div class="pt-4">
+    <div class="card shadow-sm border-0 bg-white mb-4">
+      <div class="card-body p-3 p-md-4">
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-5">
+            <label for="portal-q" class="form-label fw-semibold small mb-1">Buscar departamento</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+              <input
+                id="portal-q"
+                type="search"
+                class="form-control"
+                placeholder="Dirección del edificio, encargado, descripción o #ID…"
+                [ngModel]="filtroTexto()"
+                (ngModelChange)="filtroTexto.set($event)"
+              />
+            </div>
+          </div>
 
-  @if (cargando()) {
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 skeleton" aria-busy="true" inert aria-hidden="true">
-      @for (s of skeletonEdificios; track s) {
-        <div class="col">
-          <article class="card h-100 p-3 shadow-sm">
-            <img
-              class="rounded-3 mb-3 w-100"
-              style="block-size: 130px; object-fit: cover;"
-              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-              alt=""
-              width="320"
-              height="130"
-            />
-            <h3 class="h6 mb-1">Edificio Residencial</h3>
-            <p class="small mb-2">Encargado responsable</p>
-            <span class="badge text-bg-secondary">0 / 0 deptos</span>
-          </article>
+          <div class="col-12 col-sm-6 col-md-4">
+            <label for="portal-edificio" class="form-label fw-semibold small mb-1">Filtrar por edificio</label>
+            <select
+              id="portal-edificio"
+              class="form-select"
+              [ngModel]="filtroEdificio()"
+              (ngModelChange)="filtroEdificio.set($event === '' ? '' : +$event)"
+            >
+              <option value="">Todos los edificios ({{ edificios().length }})</option>
+              @for (e of edificios(); track e.idEdificio) {
+                <option [value]="e.idEdificio">#{{ e.idEdificio }} · {{ e.direccion }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="col-12 col-sm-6 col-md-3 d-flex justify-content-md-end">
+            <button
+              type="button"
+              class="btn btn-outline-secondary w-100 w-md-auto"
+              (click)="limpiarFiltros()"
+              [disabled]="!filtroTexto() && filtroEstado() === 'TODOS' && filtroEdificio() === ''"
+            >
+              <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Limpiar filtros
+            </button>
+          </div>
         </div>
-      }
+
+        <div class="d-flex flex-wrap gap-2 mt-3" role="group" aria-label="Filtrar por estado">
+          <button
+            type="button"
+            class="btn btn-sm rounded-pill"
+            [class.btn-primary]="filtroEstado() === 'TODOS'"
+            [class.btn-outline-secondary]="filtroEstado() !== 'TODOS'"
+            (click)="seleccionarEstado('TODOS')"
+          >
+            Todos ({{ departamentos().length }})
+          </button>
+          @for (opt of estadoOpciones; track opt.codigo) {
+            <button
+              type="button"
+              class="btn btn-sm rounded-pill"
+              [class.btn-primary]="filtroEstado() === opt.codigo"
+              [class.btn-outline-secondary]="filtroEstado() !== opt.codigo"
+              (click)="seleccionarEstado(opt.codigo)"
+            >
+              <i class="bi {{ opt.icono }} me-1" aria-hidden="true"></i>{{ opt.etiqueta }}
+            </button>
+          }
+        </div>
+      </div>
     </div>
-  } @else {
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+      <div>
+        <h2 class="h4 fw-bold mb-1">Departamentos en catálogo</h2>
+        <p class="text-body-secondary small mb-0">
+          Mostrando {{ departamentosFiltrados().length }} de {{ departamentos().length }} unidades registradas.
+        </p>
+      </div>
+      <a class="btn btn-sm btn-primary" routerLink="/departamentos/nuevo">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Registrar departamento
+      </a>
+    </div>
+
+    <p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando departamentos…' : '' }}</p>
+
+    @if (cargando()) {
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 skeleton" aria-busy="true" inert aria-hidden="true">
+        @for (s of skeletonArray; track s) {
+          <div class="col">
+            <article class="card h-100 shadow-sm">
+              <img
+                class="card-img-top book-cover-img"
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                alt=""
+                width="400"
+                height="255"
+              />
+              <div class="card-body d-flex flex-column gap-2">
+                <div class="d-flex gap-2">
+                  <span class="badge text-bg-success">Disponible</span>
+                  <span class="badge text-bg-secondary">Edificio</span>
+                </div>
+                <h3 class="h5">Departamento #1 · Av. Residencial</h3>
+                <p class="book-synopsis">
+                  Descripción temporal del inmueble cargando habitaciones, baños, renta mensual y datos del encargado.
+                </p>
+                <div class="mt-auto d-flex gap-2">
+                  <span class="btn btn-primary btn-sm">Ver detalle</span>
+                  <span class="btn btn-outline-success btn-sm">Alquilar</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    } @else if (departamentosFiltrados().length === 0) {
+      <div class="card shadow-sm p-5 text-center">
+        <i class="bi bi-building-slash display-6 text-body-secondary mb-2" aria-hidden="true"></i>
+        <h3 class="h5">No hay departamentos que coincidan con tu búsqueda</h3>
+        <p class="text-body-secondary mb-3">Ajusta los filtros o registra una nueva unidad en cualquiera de los edificios.</p>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-outline-secondary" (click)="limpiarFiltros()">Limpiar filtros</button>
+          <a class="btn btn-primary" routerLink="/departamentos/nuevo">Nuevo departamento</a>
+        </div>
+      </div>
+    } @else {
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        @for (d of departamentosFiltrados(); track d.idDepartamento) {
+          <div class="col">
+            <article class="card h-100 book-card shadow-sm">
+              @if (d.tieneFoto) {
+                <img
+                  class="card-img-top book-cover-img"
+                  [src]="deptoFoto(d)"
+                  [alt]="'Foto del departamento #' + d.idDepartamento + ' en ' + d.edificioDireccion"
+                  loading="lazy"
+                  width="400"
+                  height="255"
+                />
+              } @else {
+                <div class="cover-art book-cover-img" [attr.data-estado]="d.estado" aria-hidden="true">
+                  <span class="cover-genre">{{ d.estadoEtiqueta }}</span>
+                  <strong class="cover-title">Departamento #{{ d.idDepartamento }}</strong>
+                  <span class="cover-author">{{ d.edificioDireccion }}</span>
+                </div>
+              }
+
+              <div class="card-body d-flex flex-column gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="badge rounded-pill" [class]="badgeEstado(d.estado)">{{ d.estadoEtiqueta }}</span>
+                  @if (d.tieneDocumento) {
+                    <span class="badge rounded-pill text-bg-info-subtle text-info-emphasis border border-info-subtle">
+                      <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>Ficha digital
+                    </span>
+                  }
+                  <strong class="ms-auto text-primary">{{ d.precioAlquiler | currency:'PEN':'S/ ':'1.2-2' }} / mes</strong>
+                </div>
+
+                <h3 class="h5 fw-bold mb-0">
+                  <a class="card-link text-decoration-none text-dark" [routerLink]="['/departamentos', d.idDepartamento]">
+                    Depto #{{ d.idDepartamento }} · {{ d.edificioDireccion }}
+                  </a>
+                </h3>
+
+                <div class="d-flex flex-wrap gap-3 small text-body-secondary">
+                  <span><i class="bi bi-door-closed me-1" aria-hidden="true"></i>{{ d.cantidadHabitaciones }} hab.</span>
+                  <span><i class="bi bi-droplet me-1" aria-hidden="true"></i>{{ d.cantidadBanos }} baños</span>
+                  <span><i class="bi bi-person-badge me-1" aria-hidden="true"></i>{{ d.edificioEncargado }}</span>
+                </div>
+
+                <p class="book-synopsis small text-body-secondary mb-1">
+                  {{ d.descripcion || ('Edificio #' + d.idEdificio + ' · Teléfono ' + d.edificioTelefono) }}
+                </p>
+
+                <div class="mt-auto pt-2 d-flex flex-wrap gap-2">
+                  <a class="btn btn-sm btn-primary" [routerLink]="['/departamentos', d.idDepartamento]">
+                    <i class="bi bi-eye me-1" aria-hidden="true"></i>Ver detalle
+                  </a>
+                  @if (d.estado === 'DISPONIBLE' || d.estado === 'RESERVADO') {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-success"
+                      [disabled]="procesandoId() === d.idDepartamento"
+                      (click)="alquilar(d)"
+                    >
+                      <i class="bi bi-key me-1" aria-hidden="true"></i>Alquilar
+                    </button>
+                  } @else if (d.estado === 'ALQUILADO') {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      [disabled]="procesandoId() === d.idDepartamento"
+                      (click)="liberar(d)"
+                    >
+                      <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Liberar
+                    </button>
+                  }
+                </div>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    }
+    </div>
+  </div>
+
+  <!-- Panel 2: Edificios y encargados -->
+  <div role="tabpanel" aria-labelledby="tab-edificios" [hidden]="tabActivo() !== 'edificios'">
+    <div class="pt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+      <div>
+        <h2 class="h4 fw-bold mb-1">Edificios administrados</h2>
+        <p class="text-body-secondary small mb-0">
+          Dirección, teléfono, encargado responsable y capacidad máxima de departamentos por inmueble.
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-primary" routerLink="/edificios">Ver tabla completa</a>
+        <a class="btn btn-sm btn-primary" routerLink="/edificios/nuevo">Nuevo edificio</a>
+      </div>
+    </div>
+
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
       @for (e of edificios(); track e.idEdificio) {
         <div class="col">
-          <article
-            class="card h-100 collection-card shadow-sm"
-            [class.border-primary]="filtroEdificio() === e.idEdificio"
-          >
+          <article class="card h-100 collection-card shadow-sm" [class.border-primary]="filtroEdificio() === e.idEdificio">
             @if (e.tieneFoto) {
               <img
                 class="card-img-top"
-                style="block-size: 140px; object-fit: cover;"
+                style="block-size: 148px; object-fit: cover;"
                 [src]="edificioFoto(e)"
                 [alt]="'Fachada de ' + e.direccion"
                 loading="lazy"
                 width="360"
-                height="140"
+                height="148"
               />
             } @else {
-              <div class="cover-art" style="block-size: 140px;" data-estado="DISPONIBLE" aria-hidden="true">
+              <div class="cover-art" style="block-size: 148px;" data-estado="DISPONIBLE" aria-hidden="true">
                 <span class="cover-genre">Edificio #{{ e.idEdificio }}</span>
                 <strong class="cover-title">{{ e.direccion }}</strong>
               </div>
@@ -158,18 +411,19 @@
                 <i class="bi bi-person-badge me-1" aria-hidden="true"></i>{{ e.encargado }}<br />
                 <i class="bi bi-telephone me-1" aria-hidden="true"></i>{{ e.telefono }}
               </p>
+              <div class="progress" style="height: 6px;" role="progressbar" [attr.aria-valuenow]="porcentajeOcupacion(e)" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-success" [style.width.%]="porcentajeOcupacion(e)"></div>
+              </div>
               <div class="mt-auto pt-2 d-flex justify-content-between align-items-center gap-2">
                 <span class="badge text-bg-success-subtle text-success-emphasis border border-success-subtle">
                   {{ e.departamentosDisponibles }} disponibles
                 </span>
                 <button
                   type="button"
-                  class="btn btn-sm"
-                  [class.btn-primary]="filtroEdificio() === e.idEdificio"
-                  [class.btn-outline-primary]="filtroEdificio() !== e.idEdificio"
-                  (click)="seleccionarEdificio(e.idEdificio)"
+                  class="btn btn-sm btn-outline-primary"
+                  (click)="seleccionarEdificioYVerCatalogo(e.idEdificio)"
                 >
-                  {{ filtroEdificio() === e.idEdificio ? 'Viendo edificio' : 'Filtrar' }}
+                  Ver deptos
                 </button>
               </div>
             </div>
@@ -177,252 +431,90 @@
         </div>
       }
     </div>
-  }
-</section>
+    </div>
+  </div>
 
-<section aria-labelledby="catalogo-heading" id="catalogo" class="mb-5">
-  <div class="card shadow-sm border-0 bg-white mb-4">
-    <div class="card-body p-3 p-md-4">
-      <div class="row g-3 align-items-end">
-        <div class="col-12 col-md-5">
-          <label for="portal-q" class="form-label fw-semibold small mb-1">Buscar departamento</label>
-          <div class="input-group">
-            <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-            <input
-              id="portal-q"
-              type="search"
-              class="form-control"
-              placeholder="Dirección del edificio, encargado, descripción o #ID…"
-              [ngModel]="filtroTexto()"
-              (ngModelChange)="filtroTexto.set($event)"
+  <!-- Panel 3: Tours WebP y documentos -->
+  <div role="tabpanel" aria-labelledby="tab-digital" [hidden]="tabActivo() !== 'digital'">
+    <div class="pt-4">
+    <div class="card border-0 shadow-sm p-4 p-lg-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-12 col-lg-5">
+          <picture>
+            <source type="image/webp" srcset="/images/sala-tour.webp 1x, /images/sala-tour-2x.webp 2x" />
+            <img
+              src="/images/sala-tour.webp"
+              alt="Comedor y sala de recepción residencial con ventanales amplios"
+              class="img-fluid rounded-4 shadow-sm w-100"
+              loading="lazy"
+              width="900"
+              height="675"
             />
+          </picture>
+        </div>
+        <div class="col-12 col-lg-7">
+          <span class="badge text-bg-warning-subtle text-warning-emphasis border border-warning-subtle mb-2">
+            <i class="bi bi-cloud-upload me-1" aria-hidden="true"></i>WebP en navegador y almacenamiento en BD
+          </span>
+          <h2 class="h3 fw-bold mb-2">Fotografías livianas, lectura de contratos y descargas</h2>
+          <p class="text-body-secondary mb-3">
+            Todas las imágenes subidas desde el navegador se redimensionan y convierten automáticamente a formato
+            <strong>WebP</strong> mediante Canvas antes de almacenarse en la base de datos relacional
+            (<span class="mono">VARBINARY / BYTEA</span>). Además, puedes adjuntar fichas técnicas, planos o contratos
+            en <strong>PDF, TXT, Markdown (.md) o imagen</strong> (máx. 3 MB) para leerlos en línea y descargarlos.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" routerLink="/departamentos/nuevo">
+              <i class="bi bi-image me-1" aria-hidden="true"></i>Subir departamento con foto WebP
+            </a>
+            <a class="btn btn-outline-primary" routerLink="/edificios/nuevo">
+              <i class="bi bi-building-add me-1" aria-hidden="true"></i>Registrar edificio
+            </a>
           </div>
         </div>
+      </div>
+    </div>
+    </div>
+  </div>
 
-        <div class="col-12 col-sm-6 col-md-4">
-          <label for="portal-edificio" class="form-label fw-semibold small mb-1">Filtrar por edificio</label>
-          <select
-            id="portal-edificio"
-            class="form-select"
-            [ngModel]="filtroEdificio()"
-            (ngModelChange)="filtroEdificio.set($event === '' ? '' : +$event)"
-          >
-            <option value="">Todos los edificios ({{ edificios().length }})</option>
-            @for (e of edificios(); track e.idEdificio) {
-              <option [value]="e.idEdificio">#{{ e.idEdificio }} · {{ e.direccion }}</option>
-            }
-          </select>
+  <!-- Panel 4: Bitácora de actividad (Logs) -->
+  <div role="tabpanel" aria-labelledby="tab-bitacora" [hidden]="tabActivo() !== 'bitacora'">
+    <div class="pt-4">
+    <div class="card border-0 shadow-sm p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h2 class="h4 fw-bold mb-1">Bitácora de actividad inmobiliaria</h2>
+          <p class="text-body-secondary small mb-0">
+            Registro automático de altas, ediciones, alquileres, liberaciones, fotos WebP y descargas en la base de datos.
+          </p>
         </div>
-
-        <div class="col-12 col-sm-6 col-md-3 d-flex justify-content-md-end">
-          <button
-            type="button"
-            class="btn btn-outline-secondary w-100 w-md-auto"
-            (click)="limpiarFiltros()"
-            [disabled]="!filtroTexto() && filtroEstado() === 'TODOS' && filtroEdificio() === ''"
-          >
-            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Limpiar filtros
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="refrescarLogs()">
+            <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Actualizar
           </button>
+          <a class="btn btn-sm btn-primary" [href]="logExportUrl()">
+            <i class="bi bi-download me-1" aria-hidden="true"></i>Generar y descargar .log
+          </a>
+          <a class="btn btn-sm btn-outline-primary" routerLink="/panel" [queryParams]="{ tab: 'logs' }">
+            Ver bitácora completa
+          </a>
         </div>
       </div>
 
-      <div class="d-flex flex-wrap gap-2 mt-3" role="group" aria-label="Filtrar por estado">
-        <button
-          type="button"
-          class="btn btn-sm rounded-pill"
-          [class.btn-primary]="filtroEstado() === 'TODOS'"
-          [class.btn-outline-secondary]="filtroEstado() !== 'TODOS'"
-          (click)="seleccionarEstado('TODOS')"
-        >
-          Todos ({{ departamentos().length }})
-        </button>
-        @for (opt of estadoOpciones; track opt.codigo) {
-          <button
-            type="button"
-            class="btn btn-sm rounded-pill"
-            [class.btn-primary]="filtroEstado() === opt.codigo"
-            [class.btn-outline-secondary]="filtroEstado() !== opt.codigo"
-            (click)="seleccionarEstado(opt.codigo)"
-          >
-            <i class="bi {{ opt.icono }} me-1" aria-hidden="true"></i>{{ opt.etiqueta }}
-          </button>
+      <div class="log-terminal p-3">
+        @for (l of logsRecientes(); track l.id) {
+          <div class="d-flex flex-wrap gap-2 py-1 border-bottom border-secondary border-opacity-25">
+            <span class="text-warning">{{ l.fechaHora | date:'yyyy-MM-dd HH:mm:ss' }}</span>
+            <span class="badge text-bg-secondary">[{{ l.modulo }}]</span>
+            <strong class="text-info">{{ l.accion }}</strong>
+            <span class="text-white">{{ l.referencia }}</span>
+            <span class="text-white-50">· {{ l.detalle }}</span>
+          </div>
+        } @empty {
+          <p class="mb-0 text-white-50">No hay eventos registrados aún.</p>
         }
       </div>
     </div>
-  </div>
-
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-    <div>
-      <h2 id="catalogo-heading" class="h4 fw-bold mb-1">Departamentos en catálogo</h2>
-      <p class="text-body-secondary small mb-0">
-        Mostrando {{ departamentosFiltrados().length }} de {{ departamentos().length }} unidades registradas.
-      </p>
-    </div>
-    <a class="btn btn-sm btn-primary" routerLink="/departamentos/nuevo">
-      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Registrar departamento
-    </a>
-  </div>
-
-  <p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando departamentos…' : '' }}</p>
-
-  @if (cargando()) {
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 skeleton" aria-busy="true" inert aria-hidden="true">
-      @for (s of skeletonArray; track s) {
-        <div class="col">
-          <article class="card h-100 shadow-sm">
-            <img
-              class="card-img-top book-cover-img"
-              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-              alt=""
-              width="400"
-              height="255"
-            />
-            <div class="card-body d-flex flex-column gap-2">
-              <div class="d-flex gap-2">
-                <span class="badge text-bg-success">Disponible</span>
-                <span class="badge text-bg-secondary">Edificio</span>
-              </div>
-              <h3 class="h5">Departamento #1 · Av. Residencial</h3>
-              <p class="book-synopsis">
-                Descripción temporal del inmueble cargando habitaciones, baños, renta mensual y datos del encargado.
-              </p>
-              <div class="mt-auto d-flex gap-2">
-                <span class="btn btn-primary btn-sm">Ver ficha</span>
-                <span class="btn btn-outline-success btn-sm">Alquilar</span>
-              </div>
-            </div>
-          </article>
-        </div>
-      }
-    </div>
-  } @else if (departamentosFiltrados().length === 0) {
-    <div class="card shadow-sm p-5 text-center">
-      <i class="bi bi-building-slash display-6 text-body-secondary mb-2" aria-hidden="true"></i>
-      <h3 class="h5">No hay departamentos que coincidan con tu búsqueda</h3>
-      <p class="text-body-secondary mb-3">Ajusta los filtros o registra una nueva unidad en cualquiera de los edificios.</p>
-      <div class="d-flex justify-content-center gap-2">
-        <button type="button" class="btn btn-outline-secondary" (click)="limpiarFiltros()">Limpiar filtros</button>
-        <a class="btn btn-primary" routerLink="/departamentos/nuevo">Nuevo departamento</a>
-      </div>
-    </div>
-  } @else {
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
-      @for (d of departamentosFiltrados(); track d.idDepartamento) {
-        <div class="col">
-          <article class="card h-100 book-card shadow-sm">
-            @if (d.tieneFoto) {
-              <img
-                class="card-img-top book-cover-img"
-                [src]="deptoFoto(d)"
-                [alt]="'Foto del departamento #' + d.idDepartamento + ' en ' + d.edificioDireccion"
-                loading="lazy"
-                width="400"
-                height="255"
-              />
-            } @else {
-              <div class="cover-art book-cover-img" [attr.data-estado]="d.estado" aria-hidden="true">
-                <span class="cover-genre">{{ d.estadoEtiqueta }}</span>
-                <strong class="cover-title">Departamento #{{ d.idDepartamento }}</strong>
-                <span class="cover-author">{{ d.edificioDireccion }}</span>
-              </div>
-            }
-
-            <div class="card-body d-flex flex-column gap-2">
-              <div class="d-flex flex-wrap align-items-center gap-2">
-                <span class="badge rounded-pill" [class]="badgeEstado(d.estado)">{{ d.estadoEtiqueta }}</span>
-                @if (d.tieneDocumento) {
-                  <span class="badge rounded-pill text-bg-info-subtle text-info-emphasis border border-info-subtle">
-                    <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>Ficha digital
-                  </span>
-                }
-                <strong class="ms-auto text-primary">{{ d.precioAlquiler | currency:'PEN':'S/ ':'1.2-2' }} / mes</strong>
-              </div>
-
-              <h3 class="h5 fw-bold mb-0">
-                <a class="card-link text-decoration-none text-dark" [routerLink]="['/departamentos', d.idDepartamento]">
-                  Depto #{{ d.idDepartamento }} · {{ d.edificioDireccion }}
-                </a>
-              </h3>
-
-              <div class="d-flex flex-wrap gap-3 small text-body-secondary">
-                <span><i class="bi bi-door-closed me-1" aria-hidden="true"></i>{{ d.cantidadHabitaciones }} hab.</span>
-                <span><i class="bi bi-droplet me-1" aria-hidden="true"></i>{{ d.cantidadBanos }} baños</span>
-                <span><i class="bi bi-person-badge me-1" aria-hidden="true"></i>{{ d.edificioEncargado }}</span>
-              </div>
-
-              <p class="book-synopsis small text-body-secondary mb-1">
-                {{ d.descripcion || ('Edificio #' + d.idEdificio + ' · Teléfono ' + d.edificioTelefono) }}
-              </p>
-
-              <div class="mt-auto pt-2 d-flex flex-wrap gap-2">
-                <a class="btn btn-sm btn-primary" [routerLink]="['/departamentos', d.idDepartamento]">
-                  <i class="bi bi-eye me-1" aria-hidden="true"></i>Ver detalle
-                </a>
-                @if (d.estado === 'DISPONIBLE' || d.estado === 'RESERVADO') {
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-success"
-                    [disabled]="procesandoId() === d.idDepartamento"
-                    (click)="alquilar(d)"
-                  >
-                    <i class="bi bi-key me-1" aria-hidden="true"></i>Alquilar
-                  </button>
-                } @else if (d.estado === 'ALQUILADO') {
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-secondary"
-                    [disabled]="procesandoId() === d.idDepartamento"
-                    (click)="liberar(d)"
-                  >
-                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Liberar
-                  </button>
-                }
-              </div>
-            </div>
-          </article>
-        </div>
-      }
-    </div>
-  }
-</section>
-
-<section id="documentos-digitales" class="card border-0 shadow-sm p-4 p-lg-5" aria-labelledby="digital-heading">
-  <div class="row g-4 align-items-center">
-    <div class="col-12 col-lg-5">
-      <picture>
-        <source
-          type="image/webp"
-          srcset="/images/sala-tour.webp 1x, /images/sala-tour-2x.webp 2x"
-        />
-        <img
-          src="/images/sala-tour.webp"
-          alt="Comedor y sala de recepción residencial con ventanales amplios"
-          class="img-fluid rounded-4 shadow-sm w-100"
-          loading="lazy"
-          width="900"
-          height="675"
-        />
-      </picture>
-    </div>
-    <div class="col-12 col-lg-7">
-      <span class="badge text-bg-primary-subtle text-primary-emphasis mb-2">
-        <i class="bi bi-cloud-upload me-1" aria-hidden="true"></i>Imágenes WebP y documentos en BD
-      </span>
-      <h2 id="digital-heading" class="h3 fw-bold mb-2">Fotografías livianas, lectura de contratos y descargas</h2>
-      <p class="text-body-secondary mb-3">
-        Cada foto subida desde el navegador se redimensiona y convierte automáticamente a formato <strong>WebP</strong>
-        antes de guardarse en la base de datos relacional (<span class="mono">VARBINARY / BYTEA</span>),
-        reduciendo peso sin perder nitidez. Además, puedes adjuntar fichas técnicas, planos o contratos
-        en <strong>PDF, TXT, Markdown o imagen</strong> para leerlos en línea y descargarlos cuando los necesites.
-      </p>
-      <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-primary" routerLink="/departamentos/nuevo">
-          <i class="bi bi-image me-1" aria-hidden="true"></i>Subir departamento con foto WebP
-        </a>
-        <a class="btn btn-outline-primary" routerLink="/edificios/nuevo">
-          <i class="bi bi-building-add me-1" aria-hidden="true"></i>Registrar edificio
-        </a>
-      </div>
     </div>
   </div>
 </section>
