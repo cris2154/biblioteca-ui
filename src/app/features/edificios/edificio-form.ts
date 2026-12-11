@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { of, switchMap } from 'rxjs';
@@ -19,6 +19,8 @@ import { FieldError } from '../../shared/field-error';
 })
 export class EdificioForm implements OnInit {
   readonly id = input<string | undefined>();
+  readonly embebido = input(false);
+  readonly guardado = output<Edificio>();
 
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly edificioService = inject(EdificioService);
@@ -35,13 +37,14 @@ export class EdificioForm implements OnInit {
   protected readonly fotoWebp = signal<File | null>(null);
   protected readonly fotoPreviewUrl = signal<string | null>(null);
   protected readonly infoFotoWebp = signal<string | null>(null);
+  protected readonly errorServidor = signal<string | null>(null);
   private previewObjectUrl: string | null = null;
 
   protected readonly form = this.fb.group({
     direccion: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(180)]],
     telefono: ['', [Validators.required, Validators.pattern(/^[0-9+()\s-]{6,25}$/)]],
     encargado: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-    cantidadDepartamentos: [8, [Validators.required, Validators.min(1), Validators.max(500)]],
+    cantidadDepartamentos: [8, [Validators.required, Validators.min(1), Validators.max(500), Validators.pattern(/^\d+$/)]],
   });
 
   constructor() {
@@ -123,6 +126,7 @@ export class EdificioForm implements OnInit {
   }
 
   protected guardar(): void {
+    this.errorServidor.set(null);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -152,17 +156,35 @@ export class EdificioForm implements OnInit {
       .subscribe({
         next: (final) => {
           this.guardando.set(false);
+          this.errorServidor.set(null);
           this.notificaciones.exito(
             actual ? `Edificio #${final.idEdificio} actualizado.` : `Edificio #${final.idEdificio} registrado.`,
           );
-          this.router.navigate(['/edificios']);
+          if (this.embebido()) {
+            this.reiniciarFormulario();
+            this.guardado.emit(final);
+          } else {
+            this.router.navigate(['/edificios']);
+          }
         },
         error: (err) => {
           this.guardando.set(false);
-          aplicarErroresFormulario(this.form, err);
+          const msg = aplicarErroresFormulario(this.form, err);
+          if (msg) this.errorServidor.set(msg);
           this.notificaciones.errorHttp(err);
         },
       });
+  }
+
+  protected reiniciarFormulario(): void {
+    this.form.reset({
+      direccion: '',
+      telefono: '',
+      encargado: '',
+      cantidadDepartamentos: 8,
+    });
+    this.quitarFotoSeleccionada();
+    this.errorServidor.set(null);
   }
 
   private limpiarPreviewUrl(): void {

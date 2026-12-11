@@ -58,7 +58,7 @@ export function extraerErroresCampo(err: unknown): Record<string, string> {
   return {};
 }
 
-export function aplicarErroresFormulario(form: FormGroup, err: unknown): void {
+export function aplicarErroresFormulario(form: FormGroup, err: unknown): string | null {
   const errores = extraerErroresCampo(err);
   for (const [campo, msg] of Object.entries(errores)) {
     const control = form.get(campo);
@@ -67,4 +67,11 @@ export function aplicarErroresFormulario(form: FormGroup, err: unknown): void {
       control.markAsTouched();
     }
   }
+  const cuerpo = err instanceof HttpErrorResponse ? (err.error as Partial<ApiError> | null) : null;
+  if (err instanceof HttpErrorResponse && (err.status === 400 || err.status === 409)) {
+    return cuerpo?.message ?? extraerMensajeError(err);
+  }
+  return err instanceof HttpErrorResponse && err.status === 0
+    ? extraerMensajeError(err)
+    : null;
 }

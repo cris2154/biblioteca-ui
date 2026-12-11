@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -17,12 +17,14 @@ import { ActividadService } from '../../core/services/actividad.service';
 import { DepartamentoService } from '../../core/services/departamento.service';
 import { EdificioService } from '../../core/services/edificio.service';
 import { NotificacionService } from '../../core/services/notificacion.service';
+import { DepartamentoForm } from '../departamentos/departamento-form';
+import { EdificioForm } from '../edificios/edificio-form';
 
-export type PortalTab = 'catalogo' | 'edificios' | 'digital' | 'bitacora';
+export type PortalTab = 'catalogo' | 'edificios' | 'formularios' | 'digital' | 'bitacora';
 
 @Component({
   selector: 'app-portal',
-  imports: [RouterLink, FormsModule, CurrencyPipe, DatePipe],
+  imports: [RouterLink, FormsModule, CurrencyPipe, DatePipe, EdificioForm, DepartamentoForm],
   templateUrl: './portal.html',
 })
 export class Portal implements OnInit {
@@ -30,9 +32,17 @@ export class Portal implements OnInit {
   private readonly edificioService = inject(EdificioService);
   private readonly actividadService = inject(ActividadService);
   private readonly notificaciones = inject(NotificacionService);
+  private readonly deptoFormEmb = viewChild(DepartamentoForm);
 
   protected readonly tabActivo = signal<PortalTab>('catalogo');
-  protected readonly ordenTabs: readonly PortalTab[] = ['catalogo', 'edificios', 'digital', 'bitacora'];
+  protected readonly ordenTabs: readonly PortalTab[] = [
+    'catalogo',
+    'edificios',
+    'formularios',
+    'digital',
+    'bitacora',
+  ];
+  protected readonly simulando = signal(false);
 
   protected readonly edificios = signal<Edificio[]>([]);
   protected readonly departamentos = signal<Departamento[]>([]);
@@ -114,6 +124,32 @@ export class Portal implements OnInit {
 
   protected logExportUrl(): string {
     return this.actividadService.exportarUrl();
+  }
+
+  protected alGuardarEdificioPortal(edificio: Edificio): void {
+    this.cargarTodo();
+    this.deptoFormEmb()?.recargarEdificios(edificio.idEdificio);
+  }
+
+  protected alGuardarDeptoPortal(): void {
+    this.cargarTodo();
+    this.tabActivo.set('catalogo');
+  }
+
+  protected simularDatos(): void {
+    this.simulando.set(true);
+    this.actividadService.simular().subscribe({
+      next: (res) => {
+        this.simulando.set(false);
+        this.notificaciones.exito(res.mensaje);
+        this.cargarTodo();
+        this.deptoFormEmb()?.recargarEdificios();
+      },
+      error: (err) => {
+        this.simulando.set(false);
+        this.notificaciones.errorHttp(err);
+      },
+    });
   }
 
   protected porcentajeOcupacion(e: Edificio): number {

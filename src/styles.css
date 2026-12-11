@@ -5,6 +5,9 @@
   --bs-link-color-rgb: 14, 79, 74;
   --bs-link-hover-color: #093834;
   --bs-body-bg: #f6f5f1;
+  --bs-border-radius: 0.85rem;
+  --bs-border-radius-lg: 1.25rem;
+  --bs-border-radius-xl: 1.5rem;
   --color-primario: #145c57;
   --color-primario-oscuro: #0f2a2e;
   --color-dorado: #c99738;
@@ -12,7 +15,44 @@
   --color-superficie: #ffffff;
   --color-borde: #dedad0;
   --color-texto: #152223;
+  --radio-2xl: 1.35rem;
   color-scheme: light;
+}
+
+.rounded-2xl {
+  border-radius: var(--radio-2xl) !important;
+}
+
+.card {
+  border-radius: var(--radio-2xl) !important;
+  border-color: var(--color-borde);
+  overflow: hidden;
+  box-shadow: 0 8px 26px rgb(15 42 46 / 0.055);
+}
+
+.card-header:first-child {
+  border-top-left-radius: var(--radio-2xl);
+  border-top-right-radius: var(--radio-2xl);
+}
+
+.card-img-top,
+.book-cover-img {
+  border-top-left-radius: calc(var(--radio-2xl) - 1px);
+  border-top-right-radius: calc(var(--radio-2xl) - 1px);
+}
+
+.form-control,
+.form-select {
+  border-radius: 0.85rem;
+  border-color: #cfc9bc;
+}
+
+.btn {
+  border-radius: 0.85rem;
+}
+
+.btn-sm {
+  border-radius: 0.7rem;
 }
 
 .btn-primary {
@@ -46,8 +86,10 @@ html {
 .hero-landing {
   position: relative;
   overflow: hidden;
+  border-radius: 1.5rem !important;
   background: linear-gradient(135deg, #0c2327 0%, #144446 56%, #185852 100%);
-  border: 1px solid rgb(226 182 89 / 0.3);
+  border: 1px solid rgb(226 182 89 / 0.35);
+  box-shadow: 0 20px 44px rgb(12 35 39 / 0.2) !important;
 }
 
 .hero-landing code {
@@ -73,6 +115,7 @@ html {
 }
 
 .hero-metric {
+  border-radius: 1.1rem !important;
   background: rgb(255 255 255 / 0.09);
   border: 1px solid rgb(226 182 89 / 0.28);
 }
@@ -80,6 +123,7 @@ html {
 .hero-visual img {
   aspect-ratio: 16 / 9;
   object-fit: cover;
+  border-radius: 1.25rem !important;
 }
 
 /* ---------- Pestañas inmobiliarias (WCAG + Bootstrap compatible) ---------- */
@@ -89,10 +133,11 @@ html {
   overflow-x: auto;
   scrollbar-width: thin;
   gap: 0.25rem;
-  border-block-end: 1px solid var(--color-borde);
+  border: 1px solid var(--color-borde);
+  border-block-end: 2px solid var(--color-borde);
   background: var(--color-superficie);
-  border-radius: 0.75rem 0.75rem 0 0;
-  padding-inline: 0.75rem;
+  border-radius: var(--radio-2xl) var(--radio-2xl) 0 0;
+  padding-inline: 0.85rem;
   scroll-snap-type: inline proximity;
 }
 
@@ -142,23 +187,46 @@ html {
 /* ---------- Colecciones y tarjetas ---------- */
 .collection-card {
   border-color: var(--color-borde);
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 .collection-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
   border-color: var(--color-dorado);
-  box-shadow: 0 12px 24px rgb(15 42 46 / 0.11) !important;
+  box-shadow: 0 18px 34px rgb(15 42 46 / 0.13) !important;
 }
 
 .book-card {
   position: relative;
   border-color: var(--color-borde);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 .book-card:has(a.card-link:hover) {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
   border-color: var(--color-dorado);
-  box-shadow: 0 12px 26px rgb(15 42 46 / 0.12) !important;
+  box-shadow: 0 18px 36px rgb(15 42 46 / 0.14) !important;
+}
+
+.spec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: #f3f1ea;
+  border: 1px solid #e4dfd3;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-primario-oscuro);
+}
+
+.price-chip {
+  background: rgb(20 92 87 / 0.08);
+  border: 1px solid rgb(20 92 87 / 0.2);
+  color: var(--color-primario);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.86rem;
+  font-weight: 700;
 }
 .book-card:has(a.card-link:focus-visible) {
   outline: 3px solid var(--color-dorado);
@@ -212,7 +280,7 @@ html {
   color: #dbe9e7;
   font-family: ui-monospace, monospace;
   font-size: 0.82rem;
-  border-radius: 0.65rem;
+  border-radius: 1.1rem;
   border: 1px solid rgb(226 182 89 / 0.25);
 }
 
@@ -221,6 +289,7 @@ html {
 .detail-cover-placeholder {
   aspect-ratio: 3 / 4;
   object-fit: cover;
+  border-radius: 1.25rem !important;
 }
 
 .lector-texto {
@@ -228,9 +297,9 @@ html {
   white-space: pre-wrap;
   font-family: Georgia, 'Times New Roman', serif;
   line-height: 1.75;
-  background: #f8fafc;
+  background: #faf9f5;
   border: 1px solid var(--color-borde);
-  border-radius: 0.55rem;
+  border-radius: 1rem;
   padding: 1.25rem;
   overflow-x: auto;
 }
@@ -238,24 +307,24 @@ html {
   inline-size: 100%;
   min-block-size: 620px;
   border: 1px solid var(--color-borde);
-  border-radius: 0.55rem;
-  background: #f8fafc;
+  border-radius: 1rem;
+  background: #faf9f5;
 }
 .lector-imagen {
   max-inline-size: 100%;
   height: auto;
   display: block;
   margin-inline: auto;
-  border-radius: 0.55rem;
+  border-radius: 1rem;
   border: 1px solid var(--color-borde);
 }
 .reader-skeleton p { min-block-size: 8lh; }
 
 .upload-box {
-  border: 1px dashed #b6c2e2;
-  border-radius: 0.65rem;
-  padding: 0.9rem 1rem;
-  background: #f8faff;
+  border: 1.5px dashed #b9c8c5;
+  border-radius: 1.15rem;
+  padding: 1rem 1.1rem;
+  background: #f5f9f8;
   display: grid;
   gap: 0.5rem;
   align-content: start;
@@ -282,7 +351,7 @@ html {
   container-type: inline-size;
 }
 .thumb {
-  border-radius: 0.25rem;
+  border-radius: 0.75rem;
   object-fit: cover;
   border: 1px solid var(--color-borde);
   flex-shrink: 0;
@@ -313,7 +382,7 @@ html {
 /* ---------- Diálogo nativo ---------- */
 .confirm-dialog {
   border: 0;
-  border-radius: 0.75rem;
+  border-radius: var(--radio-2xl);
   padding: 1.5rem;
   max-inline-size: min(440px, calc(100vw - 2rem));
   box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);

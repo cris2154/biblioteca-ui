@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Observable, of, switchMap } from 'rxjs';
@@ -25,6 +25,8 @@ import { FieldError } from '../../shared/field-error';
 })
 export class DepartamentoForm implements OnInit {
   readonly id = input<string | undefined>();
+  readonly embebido = input(false);
+  readonly guardado = output<Departamento>();
 
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly deptoService = inject(DepartamentoService);
@@ -45,14 +47,15 @@ export class DepartamentoForm implements OnInit {
   protected readonly fotoPreviewUrl = signal<string | null>(null);
   protected readonly infoFotoWebp = signal<string | null>(null);
   protected readonly documentoArchivo = signal<File | null>(null);
+  protected readonly errorServidor = signal<string | null>(null);
 
   private previewObjectUrl: string | null = null;
 
   protected readonly form = this.fb.group({
     idEdificio: this.fb.control<number | null>(null, [Validators.required]),
-    cantidadHabitaciones: [2, [Validators.required, Validators.min(1), Validators.max(20)]],
-    cantidadBanos: [1, [Validators.required, Validators.min(1), Validators.max(15)]],
-    precioAlquiler: [1800, [Validators.required, Validators.min(1), Validators.max(999999.99)]],
+    cantidadHabitaciones: [2, [Validators.required, Validators.min(1), Validators.max(20), Validators.pattern(/^\d+$/)]],
+    cantidadBanos: [1, [Validators.required, Validators.min(1), Validators.max(15), Validators.pattern(/^\d+$/)]],
+    precioAlquiler: [1800, [Validators.required, Validators.min(1), Validators.max(999999.99), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
     estado: this.fb.control<EstadoDepartamento>('DISPONIBLE', [Validators.required]),
     descripcion: ['', [Validators.maxLength(1200)]],
   });
@@ -167,7 +170,22 @@ export class DepartamentoForm implements OnInit {
     return formatearBytes(bytes);
   }
 
+  recargarEdificios(seleccionarId?: number): void {
+    this.edificioService.listar().subscribe({
+      next: (listaEdificios) => {
+        this.edificios.set(listaEdificios);
+        if (seleccionarId) {
+          this.form.controls.idEdificio.setValue(seleccionarId);
+        } else if (listaEdificios.length > 0 && this.form.controls.idEdificio.value === null) {
+          this.form.controls.idEdificio.setValue(listaEdificios[0].idEdificio);
+        }
+      },
+      error: () => {},
+    });
+  }
+
   protected guardar(): void {
+    this.errorServidor.set(null);
     if (this.form.invalid || this.form.controls.idEdificio.value === null) {
       this.form.markAllAsTouched();
       return;
@@ -194,19 +212,41 @@ export class DepartamentoForm implements OnInit {
       .subscribe({
         next: (final) => {
           this.guardando.set(false);
+          this.errorServidor.set(null);
           this.notificaciones.exito(
             actual
               ? `Departamento #${final.idDepartamento} actualizado.`
               : `Departamento #${final.idDepartamento} registrado.`,
           );
-          this.router.navigate(['/departamentos', final.idDepartamento]);
+          if (this.embebido()) {
+            this.reiniciarFormulario(final.idEdificio);
+            this.recargarEdificios(final.idEdificio);
+            this.guardado.emit(final);
+          } else {
+            this.router.navigate(['/departamentos', final.idDepartamento]);
+          }
         },
         error: (err) => {
           this.guardando.set(false);
-          aplicarErroresFormulario(this.form, err);
+          const msg = aplicarErroresFormulario(this.form, err);
+          if (msg) this.errorServidor.set(msg);
           this.notificaciones.errorHttp(err);
         },
       });
+  }
+
+  protected reiniciarFormulario(edificioId?: number): void {
+    this.form.reset({
+      idEdificio: edificioId ?? this.edificios()[0]?.idEdificio ?? null,
+      cantidadHabitaciones: 2,
+      cantidadBanos: 1,
+      precioAlquiler: 1800,
+      estado: 'DISPONIBLE',
+      descripcion: '',
+    });
+    this.quitarFotoSeleccionada();
+    this.documentoArchivo.set(null);
+    this.errorServidor.set(null);
   }
 
   private subirAdjuntosPendientes(depto: Departamento): Observable<Departamento> {

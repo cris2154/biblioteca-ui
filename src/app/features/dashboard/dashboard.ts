@@ -42,6 +42,7 @@ export class Dashboard implements OnInit {
 
   protected readonly filtroModulo = signal('');
   protected readonly filtroLogTexto = signal('');
+  protected readonly simulando = signal(false);
 
   protected readonly skeletonStats = [1, 2, 3, 4, 5];
 
@@ -112,6 +113,21 @@ export class Dashboard implements OnInit {
 
   protected exportarLogsUrl(): string {
     return this.actividadService.exportarUrl(this.filtroModulo(), this.filtroLogTexto());
+  }
+
+  protected simularDatos(): void {
+    this.simulando.set(true);
+    this.actividadService.simular().subscribe({
+      next: (res) => {
+        this.simulando.set(false);
+        this.notificaciones.exito(res.mensaje);
+        this.cargar();
+      },
+      error: (err) => {
+        this.simulando.set(false);
+        this.notificaciones.errorHttp(err);
+      },
+    });
   }
 
   protected porcentajeOcupacion(e: Edificio): number {

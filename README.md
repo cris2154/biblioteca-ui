@@ -6,7 +6,7 @@ Interfaz web en **Angular 22** + **Bootstrap 5** (standalone components, signals
 
 ## Pantallas
 
-- **Portal inmobiliario (`/`)**: landing con hero WebP, pestañas (`Catálogo de departamentos`, `Edificios y encargados`, `Fotos WebP y contratos`, `Bitácora de actividad`), filtros y footer multi-columna.
+- **Portal inmobiliario (`/`)**: landing con hero WebP, tarjetas `rounded-2xl`, botón **Simular datos**, pestañas (`Catálogo de departamentos`, `Edificios y encargados`, `Registrar (Formularios)` con validación Angular + Backend, `Fotos WebP y contratos`, `Bitácora de actividad`), filtros y footer multi-columna.
 - **Detalle y visor digital (`/departamentos/:id`)**: ficha completa (`habitaciones`, `baños`, `precioAlquiler`, `estado`, edificio, encargado y teléfono) y pestañas para lector TXT/MD/PDF/imagen, datos del edificio y bitácora del inmueble.
 - **Panel y Logs (`/panel`, `/panel?tab=logs`)**: indicadores globales, ocupación por edificio, registro de actividad y descarga de `bitacora-inmobiliaria.log`.
 - **Departamentos (`/departamentos`, `/departamentos/nuevo`, `/departamentos/:id/editar`)**: listado responsivo con filtros, alquiler/liberación rápida, formulario validado con conversión automática de imágenes a **WebP** en el navegador y subida de fichas/contratos.

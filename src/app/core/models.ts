@@ -94,6 +94,13 @@ export interface RegistroLog {
   fechaHora: string;
 }
 
+export interface SimulacionResponse {
+  edificiosCreados: number;
+  departamentosCreados: number;
+  edificioDireccion: string;
+  mensaje: string;
+}
+
 export const ESTADOS_DEPARTAMENTO: readonly { codigo: EstadoDepartamento; etiqueta: string; icono: string }[] = [
   { codigo: 'DISPONIBLE', etiqueta: 'Disponible', icono: 'bi-check-circle' },
   { codigo: 'ALQUILADO', etiqueta: 'Alquilado', icono: 'bi-key' },

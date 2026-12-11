@@ -64,7 +64,7 @@
         <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
           <span class="badge rounded-pill" [class]="badgeEstado(d.estado)">{{ d.estadoEtiqueta }}</span>
           <span class="badge rounded-pill text-bg-light border text-dark">Edificio #{{ d.idEdificio }}</span>
-          <span class="fs-5 fw-bold text-primary ms-auto">{{ d.precioAlquiler | currency:'PEN':'S/ ':'1.2-2' }} / mes</span>
+          <span class="price-chip fs-6 ms-auto">{{ d.precioAlquiler | currency:'PEN':'S/ ':'1.2-2' }} / mes</span>
         </div>
 
         <h1 class="h2 fw-bold mb-1">Departamento #{{ d.idDepartamento }}</h1>
@@ -75,25 +75,25 @@
 
         <div class="row row-cols-2 row-cols-sm-4 g-2 mb-3">
           <div class="col">
-            <div class="border rounded-3 p-2 bg-light-subtle">
+            <div class="border rounded-2xl p-2 px-3 bg-light-subtle">
               <span class="small text-body-secondary d-block">Habitaciones</span>
               <strong>{{ d.cantidadHabitaciones }}</strong>
             </div>
           </div>
           <div class="col">
-            <div class="border rounded-3 p-2 bg-light-subtle">
+            <div class="border rounded-2xl p-2 px-3 bg-light-subtle">
               <span class="small text-body-secondary d-block">Baños</span>
               <strong>{{ d.cantidadBanos }}</strong>
             </div>
           </div>
           <div class="col">
-            <div class="border rounded-3 p-2 bg-light-subtle">
+            <div class="border rounded-2xl p-2 px-3 bg-light-subtle">
               <span class="small text-body-secondary d-block">Encargado</span>
               <strong class="small">{{ d.edificioEncargado }}</strong>
             </div>
           </div>
           <div class="col">
-            <div class="border rounded-3 p-2 bg-light-subtle">
+            <div class="border rounded-2xl p-2 px-3 bg-light-subtle">
               <span class="small text-body-secondary d-block">Teléfono</span>
               <strong class="small">{{ d.edificioTelefono }}</strong>
             </div>

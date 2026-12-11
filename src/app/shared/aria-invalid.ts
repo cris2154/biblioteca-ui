@@ -3,15 +3,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgControl } from '@angular/forms';
 
 /**
- * Sincroniza aria-invalid y aria-describedby con el estado visual del control:
- * el error solo se anuncia cuando el usuario ya interactuó con el campo.
- * Se aplica automáticamente a todo elemento con formControlName.
+ * Sincroniza aria-invalid, aria-describedby y las clases visuales Bootstrap (is-invalid / is-valid)
+ * únicamente después de que el usuario interactúa con el control (touched).
  */
 @Directive({
   selector: '[formControlName]',
   host: {
     '[attr.aria-invalid]': 'invalido()',
     '[attr.aria-describedby]': 'describedBy()',
+    '[class.is-invalid]': "invalido() === 'true'",
+    '[class.is-valid]': 'valido()',
   },
 })
 export class AriaInvalid implements AfterViewInit {
@@ -22,7 +23,6 @@ export class AriaInvalid implements AfterViewInit {
   private readonly version = signal(0);
 
   ngAfterViewInit(): void {
-    // El control queda enlazado tras ngOnChanges de FormControlName.
     this.ngControl.control?.events
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.version.update((v) => v + 1));
@@ -33,6 +33,12 @@ export class AriaInvalid implements AfterViewInit {
     this.version();
     const c = this.ngControl.control;
     return c ? String(c.invalid && c.touched) : 'false';
+  });
+
+  protected readonly valido = computed(() => {
+    this.version();
+    const c = this.ngControl.control;
+    return Boolean(c && c.valid && c.touched);
   });
 
   protected readonly describedBy = computed(() => {
