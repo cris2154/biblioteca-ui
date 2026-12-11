@@ -1,0 +1,64 @@
+<header class="page-header">
+  <div>
+    <h1>{{ esEdicion ? 'Editar libro' : 'Nuevo libro' }}</h1>
+    <p class="subtitle">Los campos marcados con * son obligatorios</p>
+  </div>
+</header>
+
+<form class="card form" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <div class="field span-2">
+    <label for="titulo">Título *</label>
+    <input id="titulo" formControlName="titulo" autocomplete="off" />
+    <app-field-error para="titulo" [control]="form.controls.titulo" nombre="El título" />
+  </div>
+
+  <div class="field">
+    <label for="isbn">ISBN *</label>
+    <span class="hint" id="isbn-hint">Ej.: 978-0307474728</span>
+    <input id="isbn" formControlName="isbn" aria-describedby="isbn-hint" autocomplete="off" />
+    <app-field-error para="isbn" [control]="form.controls.isbn" nombre="El ISBN"
+      patron="Use entre 10 y 20 caracteres: dígitos, guiones o X." />
+  </div>
+
+  <div class="field">
+    <label for="anio">Año de publicación *</label>
+    <input id="anio" type="number" formControlName="anioPublicacion" min="1450" [max]="anioActual" />
+    <app-field-error para="anio" [control]="form.controls.anioPublicacion" nombre="El año de publicación" />
+  </div>
+
+  <div class="field">
+    <label for="genero">Género *</label>
+    <select id="genero" formControlName="genero">
+      <option value="" disabled>Seleccione…</option>
+      @for (g of generos(); track g.codigo) {
+        <option [value]="g.codigo">{{ g.etiqueta }}</option>
+      }
+    </select>
+    <app-field-error para="genero" [control]="form.controls.genero" nombre="El género" />
+  </div>
+
+  <div class="field">
+    <label for="autor">Autor *</label>
+    <select id="autor" formControlName="autorId">
+      <option [ngValue]="null" disabled>Seleccione…</option>
+      @for (a of autores(); track a.id) {
+        <option [ngValue]="a.id">{{ a.nombre }}</option>
+      }
+    </select>
+    <app-field-error para="autor" [control]="form.controls.autorId" nombre="El autor" />
+    <a class="link-sm" routerLink="/autores/nuevo">¿No está en la lista? Registrar autor</a>
+  </div>
+
+  <div class="field">
+    <label for="stock">Ejemplares en stock *</label>
+    <input id="stock" type="number" formControlName="stock" min="0" max="9999" />
+    <app-field-error para="stock" [control]="form.controls.stock" nombre="El stock" />
+  </div>
+
+  <div class="form-actions span-2">
+    <a class="btn btn-secondary" routerLink="/libros">Cancelar</a>
+    <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+      {{ guardando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,63 @@
+<header class="page-header">
+  <div>
+    <h1>Autores</h1>
+    <p class="subtitle">Escritores registrados en el catálogo</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/autores/nuevo">+ Nuevo autor</a>
+</header>
+
+<div class="filtros card" role="search">
+  <div class="field">
+    <label for="buscar-autor">Buscar por nombre</label>
+    <input id="buscar-autor" type="search" [formControl]="busqueda" placeholder="Ej.: Borges" />
+  </div>
+</div>
+
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="autores-caption">
+  <table class="tabla tabla-autores">
+    <caption id="autores-caption">
+      {{ cargando() ? 'Cargando autores…' : autores().length + ' autor(es) encontrados' }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Nombre</th>
+        <th scope="col">Nacionalidad</th>
+        <th scope="col">Nacimiento</th>
+        <th scope="col">Libros</th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (autor of autores(); track autor.id) {
+        <tr>
+          <th scope="row">
+            {{ autor.nombre }}
+            @if (autor.biografia) {
+              <small class="bio">{{ autor.biografia }}</small>
+            }
+          </th>
+          <td>{{ autor.nacionalidad }}</td>
+          <td>{{ autor.anioNacimiento ?? '—' }}</td>
+          <td>
+            <a [routerLink]="['/libros']" [queryParams]="{ autorId: autor.id }">{{ autor.totalLibros }}</a>
+          </td>
+          <td class="acciones">
+            <a class="btn btn-sm btn-secondary" [routerLink]="['/autores', autor.id, 'editar']">Editar</a>
+            <button type="button" class="btn btn-sm btn-danger" [disabled]="autor.totalLibros > 0"
+              [title]="autor.totalLibros > 0 ? 'Tiene libros asociados' : ''" (click)="eliminar(autor)">
+              Eliminar
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        @if (!cargando()) {
+          <tr>
+            <td colspan="5" class="vacio">No se encontraron autores.</td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+<app-confirm-dialog />

@@ -1,0 +1,90 @@
+<header class="page-header">
+  <div>
+    <h1>Libros</h1>
+    <p class="subtitle">Catálogo, préstamos y devoluciones</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/libros/nuevo">+ Nuevo libro</a>
+</header>
+
+<form class="filtros card" [formGroup]="filtros" role="search" (submit)="$event.preventDefault()">
+  <div class="field">
+    <label for="f-q">Buscar</label>
+    <input id="f-q" type="search" formControlName="q" placeholder="Título, ISBN o autor" />
+  </div>
+  <div class="field">
+    <label for="f-genero">Género</label>
+    <select id="f-genero" formControlName="genero">
+      <option value="">Todos</option>
+      @for (g of generos(); track g.codigo) {
+        <option [value]="g.codigo">{{ g.etiqueta }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-autor">Autor</label>
+    <select id="f-autor" formControlName="autorId">
+      <option [ngValue]="0">Todos</option>
+      @for (a of autores(); track a.id) {
+        <option [ngValue]="a.id">{{ a.nombre }}</option>
+      }
+    </select>
+  </div>
+  <label class="check">
+    <input type="checkbox" formControlName="soloDisponibles" />
+    Solo disponibles
+  </label>
+  <button type="button" class="btn btn-secondary" (click)="limpiarFiltros()">Limpiar</button>
+</form>
+
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="libros-caption">
+  <table class="tabla tabla-libros">
+    <caption id="libros-caption">
+      {{ cargando() ? 'Cargando libros…' : libros().length + ' libro(s) encontrados' }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Título</th>
+        <th scope="col">Autor</th>
+        <th scope="col">Género</th>
+        <th scope="col">Año</th>
+        <th scope="col">ISBN</th>
+        <th scope="col">Stock</th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (libro of libros(); track libro.id) {
+        <tr>
+          <th scope="row">{{ libro.titulo }}</th>
+          <td>{{ libro.autorNombre }}</td>
+          <td>{{ libro.generoEtiqueta }}</td>
+          <td>{{ libro.anioPublicacion }}</td>
+          <td class="mono">{{ libro.isbn }}</td>
+          <td>
+            @if (libro.disponible) {
+              <span class="badge badge-ok">{{ libro.stock }} disp.</span>
+            } @else {
+              <span class="badge badge-agotado">Agotado</span>
+            }
+          </td>
+          <td class="acciones">
+            <button type="button" class="btn btn-sm" [disabled]="!libro.disponible || procesandoId() === libro.id"
+              (click)="prestar(libro)">Prestar</button>
+            <button type="button" class="btn btn-sm" [disabled]="procesandoId() === libro.id"
+              (click)="devolver(libro)">Devolver</button>
+            <a class="btn btn-sm btn-secondary" [routerLink]="['/libros', libro.id, 'editar']">Editar</a>
+            <button type="button" class="btn btn-sm btn-danger" (click)="eliminar(libro)">Eliminar</button>
+          </td>
+        </tr>
+      } @empty {
+        @if (!cargando()) {
+          <tr>
+            <td colspan="7" class="vacio">No se encontraron libros con los filtros aplicados.</td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+<app-confirm-dialog />

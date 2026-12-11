@@ -1,0 +1,40 @@
+<header class="page-header">
+  <div>
+    <h1>{{ esEdicion ? 'Editar autor' : 'Nuevo autor' }}</h1>
+    <p class="subtitle">Los campos marcados con * son obligatorios</p>
+  </div>
+</header>
+
+<form class="card form" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <div class="field">
+    <label for="nombre">Nombre completo *</label>
+    <input id="nombre" formControlName="nombre" autocomplete="off" />
+    <app-field-error para="nombre" [control]="form.controls.nombre" nombre="El nombre" />
+  </div>
+
+  <div class="field">
+    <label for="nacionalidad">Nacionalidad *</label>
+    <input id="nacionalidad" formControlName="nacionalidad" placeholder="Ej.: Colombiana" />
+    <app-field-error para="nacionalidad" [control]="form.controls.nacionalidad" nombre="La nacionalidad" />
+  </div>
+
+  <div class="field">
+    <label for="anioNacimiento">Año de nacimiento</label>
+    <input id="anioNacimiento" type="number" formControlName="anioNacimiento" min="1400" [max]="anioActual" />
+    <app-field-error para="anioNacimiento" [control]="form.controls.anioNacimiento" />
+  </div>
+
+  <div class="field span-2">
+    <label for="biografia">Biografía breve</label>
+    <span class="hint" id="biografia-hint">Máximo 500 caracteres</span>
+    <textarea id="biografia" rows="4" formControlName="biografia" aria-describedby="biografia-hint"></textarea>
+    <app-field-error para="biografia" [control]="form.controls.biografia" />
+  </div>
+
+  <div class="form-actions span-2">
+    <a class="btn btn-secondary" routerLink="/autores">Cancelar</a>
+    <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+      {{ guardando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,64 @@
+<header class="page-header">
+  <div>
+    <h1>Panel general</h1>
+    <p class="subtitle">Estado actual del catálogo de la biblioteca</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/libros/nuevo">+ Nuevo libro</a>
+</header>
+
+@if (cargando()) {
+  <p class="estado" role="status">Cargando información…</p>
+} @else if (error()) {
+  <p class="alerta alerta-error" role="alert">{{ error() }}</p>
+} @else {
+  @if (resumen(); as r) {
+    <section class="stats" aria-label="Indicadores">
+      <article class="stat-card">
+        <span class="stat-label">Títulos</span>
+        <strong class="stat-value">{{ r.totalLibros }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Títulos disponibles</span>
+        <strong class="stat-value ok">{{ r.librosDisponibles }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Ejemplares en estantería</span>
+        <strong class="stat-value">{{ r.totalEjemplares }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Autores</span>
+        <strong class="stat-value">{{ r.totalAutores }}</strong>
+      </article>
+    </section>
+  }
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Últimos libros registrados</h2>
+      <ul class="lista-simple">
+        @for (libro of recientes(); track libro.id) {
+          <li>
+            <a [routerLink]="['/libros', libro.id, 'editar']">{{ libro.titulo }}</a>
+            <span class="muted">{{ libro.autorNombre }}</span>
+          </li>
+        } @empty {
+          <li class="muted">Aún no hay libros registrados.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Sin ejemplares disponibles</h2>
+      <ul class="lista-simple">
+        @for (libro of sinStock(); track libro.id) {
+          <li>
+            <a [routerLink]="['/libros', libro.id, 'editar']">{{ libro.titulo }}</a>
+            <span class="badge badge-agotado">Agotado</span>
+          </li>
+        } @empty {
+          <li class="muted">Todos los títulos tienen stock. 🎉</li>
+        }
+      </ul>
+    </section>
+  </div>
+}
