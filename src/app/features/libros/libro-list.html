@@ -1,7 +1,7 @@
 <header class="page-header">
   <div>
-    <h1>Libros</h1>
-    <p class="subtitle">Catálogo, préstamos y devoluciones</p>
+    <h1>Gestión de libros</h1>
+    <p class="subtitle">Catálogo, portadas WebP, lectura digital, préstamos y devoluciones</p>
   </div>
   <a class="btn btn-primary" routerLink="/libros/nuevo">+ Nuevo libro</a>
 </header>
@@ -55,7 +55,19 @@
     <tbody>
       @for (libro of libros(); track libro.id) {
         <tr>
-          <th scope="row">{{ libro.titulo }}</th>
+          <th scope="row">
+            <div class="titulo-celda">
+              @if (libro.tienePortada) {
+                <img class="thumb" [src]="portadaSrc(libro)" [alt]="'Portada de ' + libro.titulo" width="36" height="50" loading="lazy" />
+              }
+              <div>
+                <a [routerLink]="['/libros', libro.id]">{{ libro.titulo }}</a>
+                @if (libro.tieneArchivo) {
+                  <small class="bio">📎 {{ libro.archivoNombre }} ({{ tamano(libro.archivoTamano) }})</small>
+                }
+              </div>
+            </div>
+          </th>
           <td>{{ libro.autorNombre }}</td>
           <td>{{ libro.generoEtiqueta }}</td>
           <td>{{ libro.anioPublicacion }}</td>
@@ -68,6 +80,10 @@
             }
           </td>
           <td class="acciones">
+            <a class="btn btn-sm btn-primary" [routerLink]="['/libros', libro.id]">Leer</a>
+            @if (libro.tieneArchivo) {
+              <a class="btn btn-sm btn-secondary" [href]="archivoUrl(libro)">Descargar</a>
+            }
             <button type="button" class="btn btn-sm" [disabled]="!libro.disponible || procesandoId() === libro.id"
               (click)="prestar(libro)">Prestar</button>
             <button type="button" class="btn btn-sm" [disabled]="procesandoId() === libro.id"

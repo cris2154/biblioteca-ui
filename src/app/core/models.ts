@@ -35,6 +35,13 @@ export interface Libro {
   disponible: boolean;
   autorId: number;
   autorNombre: string;
+  sinopsis: string | null;
+  tienePortada: boolean;
+  portadaVersion: string | null;
+  tieneArchivo: boolean;
+  archivoNombre: string | null;
+  archivoTipo: string | null;
+  archivoTamano: number | null;
   creadoEn: string;
   actualizadoEn: string;
 }
@@ -46,6 +53,7 @@ export interface LibroRequest {
   genero: GeneroLibro;
   stock: number;
   autorId: number;
+  sinopsis?: string | null;
 }
 
 export interface LibroFiltros {
@@ -65,6 +73,7 @@ export interface ResumenBiblioteca {
   librosDisponibles: number;
   totalEjemplares: number;
   totalAutores: number;
+  librosConLectura: number;
 }
 
 export interface ApiError {

@@ -1,0 +1,107 @@
+<p class="breadcrumb">
+  <a routerLink="/">← Volver al portal</a> · <a routerLink="/libros">Ir a gestión</a>
+</p>
+
+@if (cargando()) {
+  <p class="estado" role="status">Cargando ficha del libro…</p>
+} @else if (libro(); as l) {
+  <article class="card detail-card">
+    <div class="detail-media">
+      @if (l.tienePortada) {
+        <img
+          class="detail-cover"
+          [src]="portadaSrc(l)"
+          [alt]="'Portada de ' + l.titulo"
+          fetchpriority="high"
+          width="320"
+          height="440"
+        />
+        <a class="btn btn-sm btn-secondary" [href]="portadaSrc(l, true)">Descargar portada WebP</a>
+      } @else {
+        <div class="cover-art detail-cover-placeholder" [attr.data-genero]="l.genero" aria-hidden="true">
+          <span class="cover-genre">{{ l.generoEtiqueta }}</span>
+          <strong class="cover-title">{{ l.titulo }}</strong>
+          <span class="cover-author">{{ l.autorNombre }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="detail-body">
+      <div class="book-badges">
+        <span class="badge" [class.badge-ok]="l.disponible" [class.badge-agotado]="!l.disponible">
+          {{ l.disponible ? l.stock + ' ejemplar(es) disponible(s)' : 'Sin stock disponible' }}
+        </span>
+        <span class="badge badge-neutral">{{ l.generoEtiqueta }}</span>
+      </div>
+
+      <h1>{{ l.titulo }}</h1>
+      <p class="detail-meta">
+        Por <a [routerLink]="['/libros']" [queryParams]="{ autorId: l.autorId }">{{ l.autorNombre }}</a>
+        · Año {{ l.anioPublicacion }} · ISBN <span class="mono">{{ l.isbn }}</span>
+      </p>
+
+      <section class="detail-synopsis">
+        <h2>Sinopsis</h2>
+        <p>{{ l.sinopsis || 'Sin sinopsis registrada para este título.' }}</p>
+      </section>
+
+      <div class="detail-actions">
+        <button type="button" class="btn btn-primary" [disabled]="!l.disponible || procesando()" (click)="prestar()">
+          Prestar ejemplar
+        </button>
+        <button type="button" class="btn btn-secondary" [disabled]="procesando()" (click)="devolver()">
+          Devolver ejemplar
+        </button>
+        @if (l.tieneArchivo) {
+          <a class="btn btn-secondary" [href]="archivoDownloadUrl(l)">
+            ⬇ Descargar {{ l.archivoNombre }} ({{ tamano(l.archivoTamano) }})
+          </a>
+        }
+        <a class="btn btn-secondary" [routerLink]="['/libros', l.id, 'editar']">Editar / Subir archivos</a>
+      </div>
+    </div>
+  </article>
+
+  <section class="card reader-section" aria-labelledby="lector-heading">
+    <div class="reader-header">
+      <div>
+        <h2 id="lector-heading">Lectura y material adjunto</h2>
+        @if (l.tieneArchivo) {
+          <p class="muted">{{ l.archivoNombre }} · {{ l.archivoTipo }} · {{ tamano(l.archivoTamano) }}</p>
+        }
+      </div>
+
+      @if (l.tieneArchivo) {
+        <div class="reader-tools">
+          @if (textoLectura() !== null) {
+            <button type="button" class="btn btn-sm btn-secondary" (click)="ajustarFuente(-2)">A-</button>
+            <button type="button" class="btn btn-sm btn-secondary" (click)="ajustarFuente(2)">A+</button>
+          }
+          @if (blobRawUrl(); as raw) {
+            <a class="btn btn-sm btn-secondary" [href]="raw" target="_blank" rel="noopener">Abrir PDF</a>
+          }
+          <a class="btn btn-sm btn-primary" [href]="archivoDownloadUrl(l)">Descargar</a>
+        </div>
+      }
+    </div>
+
+    @if (!l.tieneArchivo) {
+      <p class="muted">
+        Este libro aún no tiene un documento o imagen adicional cargado. Puedes subir un PDF, texto (TXT/MD) o imagen desde
+        <a [routerLink]="['/libros', l.id, 'editar']">Editar libro</a>.
+      </p>
+    } @else if (cargandoLectura()) {
+      <p class="estado" role="status">Cargando documento para lectura…</p>
+    } @else if (errorLectura()) {
+      <p class="alerta alerta-error" role="alert">{{ errorLectura() }}</p>
+    } @else if (textoLectura(); as texto) {
+      <pre class="lector-texto" [style.font-size.px]="tamanoFuente()">{{ texto }}</pre>
+    } @else if (pdfLecturaUrl(); as pdfUrl) {
+      <iframe class="lector-pdf" [src]="pdfUrl" [title]="'Lector PDF de ' + l.titulo"></iframe>
+    } @else if (imagenLecturaUrl(); as imgUrl) {
+      <img class="lector-imagen" [src]="imgUrl" [alt]="'Material adjunto de ' + l.titulo" />
+    } @else {
+      <p class="muted">Este formato se puede descargar usando el botón superior.</p>
+    }
+  </section>
+}

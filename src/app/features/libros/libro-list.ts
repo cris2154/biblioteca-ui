@@ -7,6 +7,7 @@ import { AutorService } from '../../core/services/autor.service';
 import { LibroService } from '../../core/services/libro.service';
 import { NotificacionService } from '../../core/services/notificacion.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
+import { formatearBytes } from '../../core/utils/image-optimizer';
 
 @Component({
   selector: 'app-libro-list',
@@ -62,6 +63,18 @@ export class LibroList implements OnInit {
 
   protected limpiarFiltros(): void {
     this.filtros.reset();
+  }
+
+  protected portadaSrc(libro: Libro): string {
+    return this.libroService.portadaUrl(libro);
+  }
+
+  protected archivoUrl(libro: Libro): string {
+    return this.libroService.archivoUrl(libro.id, true);
+  }
+
+  protected tamano(bytes: number | null): string {
+    return formatearBytes(bytes);
   }
 
   protected prestar(libro: Libro): void {

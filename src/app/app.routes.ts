@@ -3,12 +3,17 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    title: 'Panel | Biblioteca',
+    title: 'Portal | Biblioteca',
+    loadComponent: () => import('./features/portal/portal').then((m) => m.Portal),
+  },
+  {
+    path: 'panel',
+    title: 'Estadísticas | Biblioteca',
     loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
   },
   {
     path: 'libros',
-    title: 'Libros | Biblioteca',
+    title: 'Gestión de libros | Biblioteca',
     loadComponent: () => import('./features/libros/libro-list').then((m) => m.LibroList),
   },
   {
@@ -20,6 +25,11 @@ export const routes: Routes = [
     path: 'libros/:id/editar',
     title: 'Editar libro | Biblioteca',
     loadComponent: () => import('./features/libros/libro-form').then((m) => m.LibroForm),
+  },
+  {
+    path: 'libros/:id',
+    title: 'Leer libro | Biblioteca',
+    loadComponent: () => import('./features/libros/libro-detalle').then((m) => m.LibroDetalle),
   },
   {
     path: 'autores',

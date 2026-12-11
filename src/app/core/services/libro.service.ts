@@ -49,4 +49,40 @@ export class LibroService {
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
+
+  subirPortada(id: number, file: File): Observable<Libro> {
+    const data = new FormData();
+    data.append('file', file, file.name);
+    return this.http.post<Libro>(`${this.baseUrl}/${id}/portada`, data);
+  }
+
+  eliminarPortada(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}/portada`);
+  }
+
+  subirArchivo(id: number, file: File): Observable<Libro> {
+    const data = new FormData();
+    data.append('file', file, file.name);
+    return this.http.post<Libro>(`${this.baseUrl}/${id}/archivo`, data);
+  }
+
+  eliminarArchivo(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}/archivo`);
+  }
+
+  obtenerArchivoBlob(id: number): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${id}/archivo`, { responseType: 'blob' });
+  }
+
+  portadaUrl(libro: Pick<Libro, 'id' | 'portadaVersion'>, download = false): string {
+    if (download) {
+      return `${this.baseUrl}/${libro.id}/portada?download=true`;
+    }
+    const v = libro.portadaVersion ? `?v=${libro.portadaVersion}` : '';
+    return `${this.baseUrl}/${libro.id}/portada${v}`;
+  }
+
+  archivoUrl(id: number, download = false): string {
+    return `${this.baseUrl}/${id}/archivo${download ? '?download=true' : ''}`;
+  }
 }

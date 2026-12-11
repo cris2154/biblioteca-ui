@@ -55,9 +55,82 @@
     <app-field-error para="stock" [control]="form.controls.stock" nombre="El stock" />
   </div>
 
+  <div class="field span-2">
+    <label for="sinopsis">Sinopsis</label>
+    <span class="hint" id="sinopsis-hint">Breve resumen visible en el portal (máximo 1500 caracteres)</span>
+    <textarea id="sinopsis" rows="3" formControlName="sinopsis" aria-describedby="sinopsis-hint"></textarea>
+    <app-field-error para="sinopsis" [control]="form.controls.sinopsis" />
+  </div>
+
+  <fieldset class="upload-box">
+    <legend>Portada (optimizada a WebP)</legend>
+    <label for="portada-file" class="hint">
+      Sube PNG, JPG o WebP; se redimensiona y convierte a WebP ligero para guardarla en la base de datos.
+    </label>
+    <input id="portada-file" type="file" accept="image/*" (change)="alElegirPortada($event)" />
+
+    @if (procesandoPortada()) {
+      <p class="muted">Convirtiendo imagen a WebP…</p>
+    } @else if (portadaNueva(); as nueva) {
+      <div class="upload-preview">
+        <img [src]="nueva.previewUrl" alt="Vista previa de portada WebP" width="90" height="125" />
+        <div>
+          <p class="badge badge-ok">
+            {{ nueva.esWebp ? 'Convertida a WebP' : 'Optimizada' }}:
+            {{ tamano(nueva.originalBytes) }} → {{ tamano(nueva.optimizadoBytes) }}
+          </p>
+          <p class="muted">{{ nueva.ancho }}×{{ nueva.alto }} px</p>
+          <button type="button" class="btn btn-sm btn-secondary" (click)="descartarPortadaNueva()">Quitar selección</button>
+        </div>
+      </div>
+    } @else if (libroActual(); as actual) {
+      @if (actual.tienePortada) {
+        <div class="upload-preview">
+          <img [src]="portadaExistenteUrl(actual)" [alt]="'Portada actual de ' + actual.titulo" width="90" height="125" />
+          <div class="acciones">
+            <a class="btn btn-sm btn-secondary" [href]="portadaExistenteUrl(actual, true)">Descargar</a>
+            <button type="button" class="btn btn-sm btn-danger" (click)="eliminarPortadaGuardada()">Eliminar portada</button>
+          </div>
+        </div>
+      }
+    }
+  </fieldset>
+
+  <fieldset class="upload-box">
+    <legend>Archivo para leer / descargar</legend>
+    <label for="lectura-file" class="hint">
+      Admite PDF, TXT o MD (máx. 3 MB), o imagen (se convierte a WebP). Podrá leerse en línea y descargarse.
+    </label>
+    <input
+      id="lectura-file"
+      type="file"
+      accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown,image/*"
+      (change)="alElegirArchivo($event)"
+    />
+
+    @if (procesandoArchivo()) {
+      <p class="muted">Optimizando archivo…</p>
+    } @else if (archivoNuevo(); as arch) {
+      <div class="upload-meta">
+        <span class="badge badge-info">{{ arch.nota }}</span>
+        <button type="button" class="btn btn-sm btn-secondary" (click)="descartarArchivoNuevo()">Quitar</button>
+      </div>
+    } @else if (libroActual(); as actual) {
+      @if (actual.tieneArchivo) {
+        <div class="upload-meta">
+          <span>{{ actual.archivoNombre }} ({{ tamano(actual.archivoTamano) }})</span>
+          <div class="acciones">
+            <a class="btn btn-sm btn-secondary" [href]="archivoExistenteUrl(actual)">Descargar</a>
+            <button type="button" class="btn btn-sm btn-danger" (click)="eliminarArchivoGuardado()">Eliminar</button>
+          </div>
+        </div>
+      }
+    }
+  </fieldset>
+
   <div class="form-actions span-2">
     <a class="btn btn-secondary" routerLink="/libros">Cancelar</a>
-    <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+    <button type="submit" class="btn btn-primary" [disabled]="guardando() || procesandoPortada() || procesandoArchivo()">
       {{ guardando() ? 'Guardando…' : 'Guardar' }}
     </button>
   </div>

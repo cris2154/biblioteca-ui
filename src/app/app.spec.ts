@@ -20,6 +20,6 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.brand')?.textContent).toContain('Biblioteca');
-    expect(compiled.querySelectorAll('nav a').length).toBe(3);
+    expect(compiled.querySelectorAll('nav a').length).toBe(4);
   });
 });

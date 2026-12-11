@@ -4,9 +4,11 @@ Interfaz web en **Angular 22** (standalone components, signals, `@if`/`@for`, Re
 
 ## Pantallas
 
-- **Panel (`/`)**: resumen en tiempo real del catálogo (títulos, disponibles, ejemplares en estantería y autores), últimos registros y libros agotados.
-- **Libros (`/libros`)**: listado con búsqueda por texto, filtros por género, autor y disponibilidad, acciones rápidas de **Prestar** / **Devolver**, edición y eliminación con confirmación (`<dialog>` nativo).
-- **Formulario de libro (`/libros/nuevo`, `/libros/:id/editar`)**: validaciones en cliente tras interacción y sincronización de errores de validación del servidor (400/409).
+- **Portal de usuario (`/`)**: landing con buscador, métricas, filtros por género/lectura digital, tarjetas con portadas WebP, lectura directa y descarga.
+- **Lector y ficha (`/libros/:id`)**: lectura en línea de archivos TXT/MD/PDF/imagen, ajuste de fuente, descarga de portada WebP y archivo adjunto.
+- **Estadísticas (`/panel`)**: resumen del catálogo, últimos registros y libros agotados.
+- **Libros (`/libros`)**: listado de gestión con portadas en miniatura, filtros, préstamos/devoluciones, edición y eliminación (`<dialog>` nativo).
+- **Formulario de libro (`/libros/nuevo`, `/libros/:id/editar`)**: conversión automática de imágenes a **WebP** en el navegador antes de subirlas, subida de archivos PDF/TXT/MD/imagen y validaciones accesibles.
 - **Autores (`/autores`, `/autores/nuevo`, `/autores/:id/editar`)**: catálogo de autores, conteo de libros y bloqueo de borrado cuando tienen libros asociados.
 
 ## Ejecutar en local

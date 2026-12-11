@@ -2,9 +2,10 @@
   <a class="brand" routerLink="/">📚 Biblioteca</a>
   <nav aria-label="Principal">
     <ul>
-      <li><a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Panel</a></li>
+      <li><a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Portal</a></li>
       <li><a routerLink="/libros" routerLinkActive="activo" ariaCurrentWhenActive="page">Libros</a></li>
       <li><a routerLink="/autores" routerLinkActive="activo" ariaCurrentWhenActive="page">Autores</a></li>
+      <li><a routerLink="/panel" routerLinkActive="activo" ariaCurrentWhenActive="page">Estadísticas</a></li>
     </ul>
   </nav>
 </header>
@@ -13,7 +14,7 @@
   <router-outlet />
 </main>
 
-<footer class="pie">Biblioteca · Spring Boot + JPA + Angular</footer>
+<footer class="pie">Biblioteca · Portal de lectura con Spring Boot + JPA + Angular</footer>
 
 <div class="toasts" aria-live="polite">
   @for (n of notificaciones.notificaciones(); track n.id) {
