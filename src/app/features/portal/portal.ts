@@ -7,6 +7,8 @@ import { LibroService } from '../../core/services/libro.service';
 import { NotificacionService, extraerMensajeError } from '../../core/services/notificacion.service';
 import { formatearBytes } from '../../core/utils/image-optimizer';
 
+const SKELETON_SLOTS = [1, 2, 3, 4, 5, 6];
+
 @Component({
   selector: 'app-portal',
   imports: [ReactiveFormsModule, RouterLink],
@@ -16,17 +18,23 @@ export class Portal implements OnInit {
   private readonly libroService = inject(LibroService);
   private readonly notificaciones = inject(NotificacionService);
 
+  protected readonly skeletonSlots = SKELETON_SLOTS;
   protected readonly libros = signal<Libro[]>([]);
   protected readonly generos = signal<GeneroOption[]>([]);
   protected readonly resumen = signal<ResumenBiblioteca | null>(null);
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly procesandoId = signal<number | null>(null);
+  protected readonly estadoCarga = signal('');
 
   protected readonly busqueda = new FormControl('', { nonNullable: true });
   protected readonly generoActivo = signal<GeneroLibro | ''>('');
   protected readonly soloDisponibles = signal(false);
   protected readonly soloConLectura = signal(false);
+
+  private ultimoMensajeCarga = '';
+  private timerCarga: ReturnType<typeof setTimeout> | null = null;
+  private readonly busquedaTexto = signal('');
 
   protected readonly librosVisibles = computed(() => {
     const filtroTexto = this.busquedaTexto();
@@ -50,7 +58,11 @@ export class Portal implements OnInit {
     });
   });
 
-  private readonly busquedaTexto = signal('');
+  protected readonly lecturasDestacadas = computed(() =>
+    this.libros()
+      .filter((l) => l.tieneArchivo)
+      .slice(0, 3),
+  );
 
   ngOnInit(): void {
     this.busqueda.valueChanges.pipe(debounceTime(180)).subscribe((v) => this.busquedaTexto.set(v.trim()));
@@ -59,6 +71,7 @@ export class Portal implements OnInit {
 
   protected cargar(): void {
     this.cargando.set(true);
+    this.iniciarEstadoCarga('Cargando catálogo de la biblioteca…');
     forkJoin({
       resumen: this.libroService.resumen(),
       generos: this.libroService.generos(),
@@ -68,13 +81,18 @@ export class Portal implements OnInit {
         this.resumen.set(resumen);
         this.generos.set(generos);
         this.libros.set(libros);
-        this.cargando.set(false);
+        this.finalizarCarga();
       },
       error: (err) => {
         this.error.set(extraerMensajeError(err));
-        this.cargando.set(false);
+        this.finalizarCarga();
       },
     });
+  }
+
+  protected seleccionarColeccion(genero: GeneroLibro | ''): void {
+    this.generoActivo.set(genero);
+    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected portadaSrc(libro: Libro): string {
@@ -116,5 +134,20 @@ export class Portal implements OnInit {
     this.generoActivo.set('');
     this.soloDisponibles.set(false);
     this.soloConLectura.set(false);
+  }
+
+  private iniciarEstadoCarga(mensaje: string): void {
+    if (this.timerCarga) clearTimeout(this.timerCarga);
+    this.timerCarga = setTimeout(() => {
+      const texto = mensaje === this.ultimoMensajeCarga ? `${mensaje}\u00A0` : mensaje;
+      this.ultimoMensajeCarga = texto;
+      this.estadoCarga.set(texto);
+    }, 80);
+  }
+
+  private finalizarCarga(): void {
+    if (this.timerCarga) clearTimeout(this.timerCarga);
+    this.cargando.set(false);
+    this.estadoCarga.set('');
   }
 }

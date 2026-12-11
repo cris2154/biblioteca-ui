@@ -23,6 +23,7 @@ export class LibroList implements OnInit {
   private readonly notificaciones = inject(NotificacionService);
   private readonly confirmDialog = viewChild.required(ConfirmDialog);
 
+  protected readonly skeletonRows = [1, 2, 3, 4, 5];
   protected readonly libros = signal<Libro[]>([]);
   protected readonly autores = signal<Autor[]>([]);
   protected readonly generos = signal<GeneroOption[]>([]);

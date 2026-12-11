@@ -1,24 +1,28 @@
-<header class="page-header">
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
   <div>
-    <h1>Autores</h1>
-    <p class="subtitle">Escritores registrados en el catálogo</p>
+    <h1 class="h2 fw-bold mb-1">Autores</h1>
+    <p class="text-body-secondary mb-0">Escritores registrados en el catálogo</p>
   </div>
-  <a class="btn btn-primary" routerLink="/autores/nuevo">+ Nuevo autor</a>
+  <a class="btn btn-primary" routerLink="/autores/nuevo">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo autor
+  </a>
 </header>
 
-<div class="filtros card" role="search">
-  <div class="field">
-    <label for="buscar-autor">Buscar por nombre</label>
-    <input id="buscar-autor" type="search" [formControl]="busqueda" placeholder="Ej.: Borges" />
+<div class="card card-body shadow-sm mb-4" role="search">
+  <div style="max-width: 380px;">
+    <label class="form-label fw-semibold small" for="buscar-autor">Buscar por nombre</label>
+    <input id="buscar-autor" type="search" class="form-control" [formControl]="busqueda" placeholder="Ej.: Borges" />
   </div>
 </div>
 
-<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="autores-caption">
-  <table class="tabla tabla-autores">
-    <caption id="autores-caption">
+<p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando autores…' : '' }}</p>
+
+<div class="table-wrapper card shadow-sm" tabindex="0" role="region" aria-labelledby="autores-caption">
+  <table class="table table-hover align-middle mb-0 tabla tabla-autores">
+    <caption id="autores-caption" class="px-3 py-2 small text-body-secondary">
       {{ cargando() ? 'Cargando autores…' : autores().length + ' autor(es) encontrados' }}
     </caption>
-    <thead>
+    <thead class="table-light">
       <tr>
         <th scope="col">Nombre</th>
         <th scope="col">Nacionalidad</th>
@@ -27,32 +31,44 @@
         <th scope="col">Acciones</th>
       </tr>
     </thead>
-    <tbody>
-      @for (autor of autores(); track autor.id) {
-        <tr>
-          <th scope="row">
-            {{ autor.nombre }}
-            @if (autor.biografia) {
-              <small class="bio">{{ autor.biografia }}</small>
-            }
-          </th>
-          <td>{{ autor.nacionalidad }}</td>
-          <td>{{ autor.anioNacimiento ?? '—' }}</td>
-          <td>
-            <a [routerLink]="['/libros']" [queryParams]="{ autorId: autor.id }">{{ autor.totalLibros }}</a>
-          </td>
-          <td class="acciones">
-            <a class="btn btn-sm btn-secondary" [routerLink]="['/autores', autor.id, 'editar']">Editar</a>
-            <button type="button" class="btn btn-sm btn-danger" [disabled]="autor.totalLibros > 0"
-              [title]="autor.totalLibros > 0 ? 'Tiene libros asociados' : ''" (click)="eliminar(autor)">
-              Eliminar
-            </button>
-          </td>
-        </tr>
-      } @empty {
-        @if (!cargando()) {
+    <tbody class="skeleton" [attr.aria-busy]="cargando()" [attr.inert]="cargando() ? '' : null" [attr.aria-hidden]="cargando() ? 'true' : null">
+      @if (cargando()) {
+        @for (row of skeletonRows; track row) {
           <tr>
-            <td colspan="5" class="vacio">No se encontraron autores.</td>
+            <th scope="row"><span>Nombre del autor de ejemplo</span></th>
+            <td><span>Colombiana</span></td>
+            <td><span>1927</span></td>
+            <td><span>2</span></td>
+            <td class="acciones"><span class="btn btn-sm btn-outline-secondary">Editar</span></td>
+          </tr>
+        }
+      } @else {
+        @for (autor of autores(); track autor.id) {
+          <tr>
+            <th scope="row">
+              <span class="fw-semibold">{{ autor.nombre }}</span>
+              @if (autor.biografia) {
+                <small class="d-block fw-normal text-body-secondary bio">{{ autor.biografia }}</small>
+              }
+            </th>
+            <td>{{ autor.nacionalidad }}</td>
+            <td>{{ autor.anioNacimiento ?? '—' }}</td>
+            <td>
+              <a class="badge rounded-pill text-bg-light text-decoration-none border" [routerLink]="['/libros']" [queryParams]="{ autorId: autor.id }">
+                {{ autor.totalLibros }}
+              </a>
+            </td>
+            <td class="acciones">
+              <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/autores', autor.id, 'editar']">Editar</a>
+              <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="autor.totalLibros > 0"
+                [title]="autor.totalLibros > 0 ? 'Tiene libros asociados' : ''" (click)="eliminar(autor)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="text-center text-body-secondary py-4">No se encontraron autores.</td>
           </tr>
         }
       }

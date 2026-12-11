@@ -1,68 +1,117 @@
-<header class="page-header">
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
   <div>
-    <h1>Panel general</h1>
-    <p class="subtitle">Estado actual del catálogo de la biblioteca</p>
+    <h1 class="h2 fw-bold mb-1">Estadísticas de la biblioteca</h1>
+    <p class="text-body-secondary mb-0">Estado actual del catálogo, stock y lecturas digitales</p>
   </div>
-  <a class="btn btn-primary" routerLink="/libros/nuevo">+ Nuevo libro</a>
+  <a class="btn btn-primary" routerLink="/libros/nuevo">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo libro
+  </a>
 </header>
 
+<p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando estadísticas…' : '' }}</p>
+
 @if (cargando()) {
-  <p class="estado" role="status">Cargando información…</p>
+  <div class="skeleton" aria-busy="true" inert aria-hidden="true">
+    <section class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+      @for (s of [1, 2, 3, 4, 5]; track s) {
+        <div class="col">
+          <article class="card card-body shadow-sm h-100">
+            <span class="stat-label small text-body-secondary">Indicador</span>
+            <strong class="stat-value fs-2">00</strong>
+          </article>
+        </div>
+      }
+    </section>
+    <div class="row g-4">
+      @for (c of [1, 2]; track c) {
+        <div class="col-12 col-md-6">
+          <section class="card shadow-sm h-100">
+            <div class="card-body">
+              <h2 class="h5 fw-bold mb-3">Cargando listado</h2>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item px-0">Elemento uno de muestra</li>
+                <li class="list-group-item px-0">Elemento dos de muestra</li>
+                <li class="list-group-item px-0">Elemento tres de muestra</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      }
+    </div>
+  </div>
 } @else if (error()) {
-  <p class="alerta alerta-error" role="alert">{{ error() }}</p>
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
 } @else {
   @if (resumen(); as r) {
-    <section class="stats" aria-label="Indicadores">
-      <article class="stat-card">
-        <span class="stat-label">Títulos</span>
-        <strong class="stat-value">{{ r.totalLibros }}</strong>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">Títulos disponibles</span>
-        <strong class="stat-value ok">{{ r.librosDisponibles }}</strong>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">Ejemplares en estantería</span>
-        <strong class="stat-value">{{ r.totalEjemplares }}</strong>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">Autores</span>
-        <strong class="stat-value">{{ r.totalAutores }}</strong>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">Con lectura digital</span>
-        <strong class="stat-value">{{ r.librosConLectura }}</strong>
-      </article>
+    <section class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4" aria-label="Indicadores">
+      <div class="col">
+        <article class="card card-body shadow-sm h-100">
+          <span class="small text-body-secondary">Títulos</span>
+          <strong class="fs-2">{{ r.totalLibros }}</strong>
+        </article>
+      </div>
+      <div class="col">
+        <article class="card card-body shadow-sm h-100">
+          <span class="small text-body-secondary">Títulos disponibles</span>
+          <strong class="fs-2 text-success">{{ r.librosDisponibles }}</strong>
+        </article>
+      </div>
+      <div class="col">
+        <article class="card card-body shadow-sm h-100">
+          <span class="small text-body-secondary">Ejemplares en sala</span>
+          <strong class="fs-2">{{ r.totalEjemplares }}</strong>
+        </article>
+      </div>
+      <div class="col">
+        <article class="card card-body shadow-sm h-100">
+          <span class="small text-body-secondary">Autores</span>
+          <strong class="fs-2">{{ r.totalAutores }}</strong>
+        </article>
+      </div>
+      <div class="col">
+        <article class="card card-body shadow-sm h-100">
+          <span class="small text-body-secondary">Con lectura digital</span>
+          <strong class="fs-2 text-primary">{{ r.librosConLectura }}</strong>
+        </article>
+      </div>
     </section>
   }
 
-  <div class="grid-2">
-    <section class="card">
-      <h2>Últimos libros registrados</h2>
-      <ul class="lista-simple">
-        @for (libro of recientes(); track libro.id) {
-          <li>
-            <a [routerLink]="['/libros', libro.id, 'editar']">{{ libro.titulo }}</a>
-            <span class="muted">{{ libro.autorNombre }}</span>
-          </li>
-        } @empty {
-          <li class="muted">Aún no hay libros registrados.</li>
-        }
-      </ul>
-    </section>
+  <div class="row g-4">
+    <div class="col-12 col-md-6">
+      <section class="card shadow-sm h-100">
+        <div class="card-body">
+          <h2 class="h5 fw-bold mb-3">Últimos libros registrados</h2>
+          <ul class="list-group list-group-flush">
+            @for (libro of recientes(); track libro.id) {
+              <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                <a class="text-decoration-none fw-medium" [routerLink]="['/libros', libro.id]">{{ libro.titulo }}</a>
+                <span class="small text-body-secondary">{{ libro.autorNombre }}</span>
+              </li>
+            } @empty {
+              <li class="list-group-item px-0 text-body-secondary">Aún no hay libros registrados.</li>
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2>Sin ejemplares disponibles</h2>
-      <ul class="lista-simple">
-        @for (libro of sinStock(); track libro.id) {
-          <li>
-            <a [routerLink]="['/libros', libro.id, 'editar']">{{ libro.titulo }}</a>
-            <span class="badge badge-agotado">Agotado</span>
-          </li>
-        } @empty {
-          <li class="muted">Todos los títulos tienen stock. 🎉</li>
-        }
-      </ul>
-    </section>
+    <div class="col-12 col-md-6">
+      <section class="card shadow-sm h-100">
+        <div class="card-body">
+          <h2 class="h5 fw-bold mb-3">Sin ejemplares disponibles</h2>
+          <ul class="list-group list-group-flush">
+            @for (libro of sinStock(); track libro.id) {
+              <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                <a class="text-decoration-none fw-medium" [routerLink]="['/libros', libro.id, 'editar']">{{ libro.titulo }}</a>
+                <span class="badge rounded-pill text-bg-danger">Agotado</span>
+              </li>
+            } @empty {
+              <li class="list-group-item px-0 text-body-secondary">Todos los títulos tienen stock. 🎉</li>
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
   </div>
 }

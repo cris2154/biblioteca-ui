@@ -8,10 +8,10 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
   selector: 'app-confirm-dialog',
   template: `
     <dialog #dialog class="confirm-dialog" aria-labelledby="confirm-title" (close)="alCerrar()">
-      <h1 id="confirm-title">{{ titulo() }}</h1>
-      <p>{{ mensaje() }}</p>
-      <form method="dialog" class="dialog-actions">
-        <button class="btn btn-secondary" value="cancelar" autofocus>Cancelar</button>
+      <h1 id="confirm-title" class="h5 mb-2">{{ titulo() }}</h1>
+      <p class="text-body-secondary mb-4">{{ mensaje() }}</p>
+      <form method="dialog" class="d-flex justify-content-end gap-2">
+        <button class="btn btn-outline-secondary" value="cancelar" autofocus>Cancelar</button>
         <button class="btn btn-danger" value="confirmar">{{ textoConfirmar() }}</button>
       </form>
     </dialog>

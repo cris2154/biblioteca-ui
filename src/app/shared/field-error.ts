@@ -10,7 +10,7 @@ import { AbstractControl } from '@angular/forms';
   selector: 'app-field-error',
   template: `
     @if (mensaje(); as m) {
-      <p class="error-msg" [id]="para() + '-error'">
+      <p class="error-msg invalid-feedback d-block mt-1 mb-0" [id]="para() + '-error'">
         <span role="img" aria-label="Error">⚠️</span> {{ m }}
       </p>
     }

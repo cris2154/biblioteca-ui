@@ -17,6 +17,7 @@ export class AutorList implements OnInit {
   private readonly notificaciones = inject(NotificacionService);
   private readonly confirmDialog = viewChild.required(ConfirmDialog);
 
+  protected readonly skeletonRows = [1, 2, 3, 4];
   protected readonly autores = signal<Autor[]>([]);
   protected readonly cargando = signal(true);
   protected readonly busqueda = new FormControl('', { nonNullable: true });

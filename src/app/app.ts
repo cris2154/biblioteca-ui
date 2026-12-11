@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NotificacionService } from './core/services/notificacion.service';
 
@@ -10,4 +10,5 @@ import { NotificacionService } from './core/services/notificacion.service';
 })
 export class App {
   protected readonly notificaciones = inject(NotificacionService);
+  protected readonly menuAbierto = signal(false);
 }

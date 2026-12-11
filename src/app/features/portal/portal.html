@@ -1,146 +1,335 @@
-<section class="hero">
-  <div class="hero-copy">
-    <span class="hero-kicker">Portal de Lectura y Catálogo</span>
-    <h1>Explora, lee y descarga libros de la biblioteca</h1>
-    <p>
-      Consulta ejemplares disponibles en sala, lee documentos o guías digitales directamente en línea
-      y descarga los materiales subidos.
+<section class="hero-landing rounded-4 p-4 p-lg-5 mb-5 text-white shadow">
+  <div class="row g-4 align-items-center">
+    <div class="col-12 col-lg-7">
+      <span class="badge rounded-pill text-bg-light text-primary-emphasis fw-semibold mb-3 px-3 py-2">
+        <i class="bi bi-stars me-1" aria-hidden="true"></i>Biblioteca Digital &amp; Sala de Lectura
+      </span>
+      <h1 class="display-6 fw-bold mb-3">Descubre tu próxima lectura y llévala en formato digital</h1>
+      <p class="lead fs-6 text-white-50 mb-4">
+        Explora el catálogo completo en tiempo real, reserva ejemplares disponibles, lee guías o PDFs
+        en línea y sube portadas optimizadas automáticamente a WebP.
+      </p>
+
+      <div class="d-flex flex-wrap gap-2 mb-4" role="search">
+        <label class="visually-hidden" for="portal-q">Buscar libros por título, autor o ISBN</label>
+        <div class="input-group flex-grow-1" style="max-width: 440px;">
+          <span class="input-group-text bg-white border-0 text-secondary">
+            <i class="bi bi-search" aria-hidden="true"></i>
+          </span>
+          <input
+            id="portal-q"
+            type="search"
+            class="form-control border-0"
+            [formControl]="busqueda"
+            placeholder="Buscar por título, autor o ISBN…"
+          />
+        </div>
+        <a class="btn btn-primary px-3 fw-semibold" href="#catalogo">Explorar</a>
+        <a class="btn btn-outline-light px-3" routerLink="/libros/nuevo">
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Subir libro
+        </a>
+      </div>
+
+      <div
+        class="row row-cols-2 row-cols-sm-4 g-2 hero-metrics skeleton"
+        [attr.aria-busy]="cargando()"
+        [attr.inert]="cargando() ? '' : null"
+        [attr.aria-hidden]="cargando() ? 'true' : null"
+      >
+        <div class="col">
+          <div class="hero-metric rounded-3 p-2 px-3">
+            <strong class="d-block fs-4 metric-num">{{ resumen()?.totalLibros ?? 10 }}</strong>
+            <span class="small metric-lbl">Títulos</span>
+          </div>
+        </div>
+        <div class="col">
+          <div class="hero-metric rounded-3 p-2 px-3">
+            <strong class="d-block fs-4 metric-num">{{ resumen()?.librosDisponibles ?? 9 }}</strong>
+            <span class="small metric-lbl">Disponibles</span>
+          </div>
+        </div>
+        <div class="col">
+          <div class="hero-metric rounded-3 p-2 px-3">
+            <strong class="d-block fs-4 metric-num">{{ resumen()?.librosConLectura ?? 3 }}</strong>
+            <span class="small metric-lbl">Lectura digital</span>
+          </div>
+        </div>
+        <div class="col">
+          <div class="hero-metric rounded-3 p-2 px-3">
+            <strong class="d-block fs-4 metric-num">{{ resumen()?.totalAutores ?? 6 }}</strong>
+            <span class="small metric-lbl">Autores</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="hero-visual">
+        <img
+          class="img-fluid rounded-3 shadow-lg border border-white border-opacity-25"
+          src="/images/hero-biblioteca.webp"
+          srcset="/images/hero-biblioteca.webp 1x, /images/hero-biblioteca-2x.webp 2x"
+          alt="Sala principal de lectura de la biblioteca con estanterías de madera iluminadas por luz natural"
+          fetchpriority="high"
+          width="960"
+          height="540"
+        />
+        <p class="small text-white-50 text-end mt-2 mb-0">Sala central · Acceso libre a catálogo y archivos</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-5" aria-labelledby="colecciones-heading">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <span class="text-uppercase fw-bold small text-primary">Colecciones destacadas</span>
+      <h2 id="colecciones-heading" class="h4 fw-bold mb-0">Navega por área temática</h2>
+    </div>
+    <a class="link-primary fw-semibold text-decoration-none small" href="#lectura-digital">
+      Ir a lectura digital <i class="bi bi-arrow-down" aria-hidden="true"></i>
+    </a>
+  </div>
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    <div class="col">
+      <button type="button" class="card h-100 w-100 text-start p-3 shadow-sm collection-card" (click)="seleccionarColeccion('NOVELA')">
+        <span class="small fw-bold text-uppercase text-warning-emphasis mb-1">Narrativa</span>
+        <strong class="fs-6 mb-1">Novela y Realismo Mágico</strong>
+        <span class="small text-body-secondary">Clásicos latinoamericanos y sagas literarias.</span>
+      </button>
+    </div>
+    <div class="col">
+      <button type="button" class="card h-100 w-100 text-start p-3 shadow-sm collection-card" (click)="seleccionarColeccion('CIENCIA_FICCION')">
+        <span class="small fw-bold text-uppercase text-info-emphasis mb-1">Futuro &amp; Cosmos</span>
+        <strong class="fs-6 mb-1">Ciencia Ficción y Fantasía</strong>
+        <span class="small text-body-secondary">Mundos infinitos, robótica y psicohistoria.</span>
+      </button>
+    </div>
+    <div class="col">
+      <button type="button" class="card h-100 w-100 text-start p-3 shadow-sm collection-card" (click)="seleccionarColeccion('TECNOLOGIA')">
+        <span class="small fw-bold text-uppercase text-success-emphasis mb-1">Ingeniería</span>
+        <strong class="fs-6 mb-1">Tecnología y Arquitectura</strong>
+        <span class="small text-body-secondary">Código limpio, diseño de sistemas y buenas prácticas.</span>
+      </button>
+    </div>
+    <div class="col">
+      <button type="button" class="card h-100 w-100 text-start p-3 shadow-sm collection-card" (click)="seleccionarColeccion('POESIA')">
+        <span class="small fw-bold text-uppercase text-primary-emphasis mb-1">Verso &amp; Ensayo</span>
+        <strong class="fs-6 mb-1">Poesía, Historia y Ensayo</strong>
+        <span class="small text-body-secondary">Obras líricas y pensamiento contemporáneo.</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section id="catalogo" class="mb-5" aria-labelledby="catalogo-heading">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <span class="text-uppercase fw-bold small text-primary">Catálogo completo</span>
+      <h2 id="catalogo-heading" class="h4 fw-bold mb-0">Libros en sala y formato digital</h2>
+    </div>
+    <p class="small text-body-secondary mb-0">
+      {{ cargando() ? 'Actualizando…' : librosVisibles().length + ' resultado(s)' }}
     </p>
-    <div class="hero-search" role="search">
-      <label class="visually-hidden" for="portal-q">Buscar libros por título, autor o ISBN</label>
-      <input
-        id="portal-q"
-        type="search"
-        [formControl]="busqueda"
-        placeholder="Buscar título, autor o ISBN…"
-      />
-      <a class="btn btn-primary" href="#catalogo">Explorar</a>
-      <a class="btn btn-ghost" routerLink="/libros/nuevo">+ Subir libro</a>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4" aria-label="Filtros del catálogo">
+    <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filtrar por género">
+      <button
+        type="button"
+        class="btn btn-sm rounded-pill"
+        [class.btn-primary]="generoActivo() === ''"
+        [class.btn-outline-secondary]="generoActivo() !== ''"
+        (click)="generoActivo.set('')"
+      >
+        Todos
+      </button>
+      @for (g of generos(); track g.codigo) {
+        <button
+          type="button"
+          class="btn btn-sm rounded-pill"
+          [class.btn-primary]="generoActivo() === g.codigo"
+          [class.btn-outline-secondary]="generoActivo() !== g.codigo"
+          (click)="generoActivo.set(g.codigo)"
+        >
+          {{ g.etiqueta }}
+        </button>
+      }
+    </div>
+
+    <div class="d-flex flex-wrap gap-3">
+      <div class="form-check form-switch mb-0">
+        <input id="chk-disp" class="form-check-input" type="checkbox" [checked]="soloDisponibles()"
+               (change)="soloDisponibles.set($any($event.target).checked)" />
+        <label class="form-check-label small" for="chk-disp">Solo disponibles</label>
+      </div>
+      <div class="form-check form-switch mb-0">
+        <input id="chk-lectura" class="form-check-input" type="checkbox" [checked]="soloConLectura()"
+               (change)="soloConLectura.set($any($event.target).checked)" />
+        <label class="form-check-label small" for="chk-lectura">Con lectura digital</label>
+      </div>
     </div>
   </div>
 
-  @if (resumen(); as r) {
-    <div class="hero-metrics" aria-label="Resumen de la biblioteca">
-      <div class="hero-metric">
-        <strong>{{ r.totalLibros }}</strong>
-        <span>Títulos</span>
-      </div>
-      <div class="hero-metric">
-        <strong>{{ r.librosDisponibles }}</strong>
-        <span>Disponibles</span>
-      </div>
-      <div class="hero-metric">
-        <strong>{{ r.librosConLectura }}</strong>
-        <span>Con lectura digital</span>
-      </div>
-      <div class="hero-metric">
-        <strong>{{ r.totalAutores }}</strong>
-        <span>Autores</span>
-      </div>
+  <p class="loading-status visually-hidden" role="status">{{ estadoCarga() }}</p>
+
+  @if (error() && !cargando()) {
+    <div class="alert alert-danger" role="alert">{{ error() }}</div>
+  } @else {
+    <div
+      class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4 skeleton"
+      [attr.aria-busy]="cargando()"
+      [attr.inert]="cargando() ? '' : null"
+      [attr.aria-hidden]="cargando() ? 'true' : null"
+    >
+      @if (cargando()) {
+        @for (slot of skeletonSlots; track slot) {
+          <div class="col">
+            <article class="card h-100 shadow-sm book-card">
+              <img
+                class="card-img-top book-cover-img"
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                alt=""
+                width="320"
+                height="400"
+              />
+              <header class="card-body pb-2 d-flex flex-column gap-2">
+                <div class="d-flex flex-wrap gap-1">
+                  <span class="badge text-bg-success">Disponible</span>
+                  <span class="badge text-bg-primary">Lectura</span>
+                </div>
+                <h3 class="h6 fw-bold mb-0">Título de libro de ejemplo</h3>
+                <p class="small text-body-secondary mb-0">Autor de ejemplo · 1980</p>
+                <p class="card-text small text-body-secondary book-synopsis mb-0">
+                  Cargando descripción del libro registrado dentro del catálogo de la biblioteca digital.
+                </p>
+              </header>
+              <footer class="card-footer bg-transparent border-top-0 pt-0 d-flex gap-2">
+                <span class="btn btn-sm btn-primary">Leer y ver</span>
+                <span class="btn btn-sm btn-outline-secondary">Prestar</span>
+              </footer>
+            </article>
+          </div>
+        }
+      } @else {
+        @for (libro of librosVisibles(); track libro.id; let i = $index) {
+          <div class="col">
+            <article class="card h-100 shadow-sm book-card">
+              @if (libro.tienePortada) {
+                <img
+                  class="card-img-top book-cover-img"
+                  [src]="portadaSrc(libro)"
+                  [alt]="'Portada de ' + libro.titulo"
+                  width="320"
+                  height="400"
+                  [attr.loading]="i >= 4 ? 'lazy' : null"
+                />
+              } @else {
+                <div class="media card-img-top book-cover-img cover-art" [attr.data-genero]="libro.genero" aria-hidden="true">
+                  <span class="cover-genre">{{ libro.generoEtiqueta }}</span>
+                  <strong class="cover-title">{{ libro.titulo }}</strong>
+                  <span class="cover-author">{{ libro.autorNombre }}</span>
+                </div>
+              }
+
+              <header class="card-body pb-2 d-flex flex-column gap-2">
+                <div class="d-flex flex-wrap gap-1">
+                  <span class="badge rounded-pill" [class.text-bg-success]="libro.disponible" [class.text-bg-danger]="!libro.disponible">
+                    {{ libro.disponible ? libro.stock + ' disp.' : 'Agotado' }}
+                  </span>
+                  @if (libro.tieneArchivo) {
+                    <span class="badge rounded-pill text-bg-info">
+                      <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>{{ etiquetaArchivo(libro) }} · {{ tamano(libro.archivoTamano) }}
+                    </span>
+                  }
+                </div>
+                <h3 class="h6 fw-bold mb-0">
+                  <a class="card-link text-body text-decoration-none" [routerLink]="['/libros', libro.id]">{{ libro.titulo }}</a>
+                </h3>
+                <p class="small text-body-secondary mb-0">{{ libro.autorNombre }} · {{ libro.anioPublicacion }}</p>
+                <p class="card-text small text-body-secondary book-synopsis mb-0">
+                  {{ libro.sinopsis || 'Ejemplar catalogado en ' + libro.generoEtiqueta + ' (ISBN ' + libro.isbn + ').' }}
+                </p>
+              </header>
+
+              <footer class="card-footer bg-transparent border-top pt-2 d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-primary" [routerLink]="['/libros', libro.id]">
+                  <i class="bi bi-book-half me-1" aria-hidden="true"></i>{{ libro.tieneArchivo ? 'Leer y ver' : 'Ver ficha' }}
+                </a>
+                @if (libro.tieneArchivo) {
+                  <a class="btn btn-sm btn-outline-secondary" [href]="archivoDownloadUrl(libro)">
+                    <i class="bi bi-download me-1" aria-hidden="true"></i>Descargar
+                  </a>
+                }
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary ms-auto"
+                  [disabled]="!libro.disponible || procesandoId() === libro.id"
+                  (click)="prestar(libro)"
+                >
+                  Prestar
+                </button>
+              </footer>
+            </article>
+          </div>
+        } @empty {
+          <div class="col-12">
+            <div class="card card-body text-center py-5">
+              <p class="text-body-secondary mb-3">No hay libros que coincidan con los filtros seleccionados.</p>
+              <div>
+                <button type="button" class="btn btn-outline-secondary" (click)="limpiar()">Mostrar todos</button>
+              </div>
+            </div>
+          </div>
+        }
+      }
     </div>
   }
 </section>
 
-<section id="catalogo" class="portal-filtros" aria-label="Filtros del catálogo">
-  <div class="genre-chips" role="group" aria-label="Filtrar por género">
-    <button
-      type="button"
-      class="chip"
-      [class.activo]="generoActivo() === ''"
-      (click)="generoActivo.set('')"
-    >
-      Todos
-    </button>
-    @for (g of generos(); track g.codigo) {
-      <button
-        type="button"
-        class="chip"
-        [class.activo]="generoActivo() === g.codigo"
-        (click)="generoActivo.set(g.codigo)"
-      >
-        {{ g.etiqueta }}
-      </button>
-    }
-  </div>
-
-  <div class="portal-toggles">
-    <label class="check-inline">
-      <input type="checkbox" [checked]="soloDisponibles()" (change)="soloDisponibles.set($any($event.target).checked)" />
-      Solo disponibles
-    </label>
-    <label class="check-inline">
-      <input type="checkbox" [checked]="soloConLectura()" (change)="soloConLectura.set($any($event.target).checked)" />
-      Con lectura digital
-    </label>
-  </div>
-</section>
-
-@if (cargando()) {
-  <p class="estado" role="status">Cargando catálogo del portal…</p>
-} @else if (error()) {
-  <p class="alerta alerta-error" role="alert">{{ error() }}</p>
-} @else {
-  <div class="portal-grid">
-    @for (libro of librosVisibles(); track libro.id; let i = $index) {
-      <article class="book-card">
-        @if (libro.tienePortada) {
-          <img
-            [src]="portadaSrc(libro)"
-            [alt]="'Portada de ' + libro.titulo"
-            width="320"
-            height="200"
-            [attr.fetchpriority]="i === 0 ? 'high' : null"
-            [attr.loading]="i >= 2 ? 'lazy' : null"
-          />
-        } @else {
-          <div class="media cover-art" [attr.data-genero]="libro.genero" aria-hidden="true">
-            <span class="cover-genre">{{ libro.generoEtiqueta }}</span>
-            <strong class="cover-title">{{ libro.titulo }}</strong>
-            <span class="cover-author">{{ libro.autorNombre }}</span>
-          </div>
-        }
-
-        <header>
-          <div class="book-badges">
-            <span class="badge" [class.badge-ok]="libro.disponible" [class.badge-agotado]="!libro.disponible">
-              {{ libro.disponible ? libro.stock + ' disp.' : 'Agotado' }}
-            </span>
-            @if (libro.tieneArchivo) {
-              <span class="badge badge-info">{{ etiquetaArchivo(libro) }} · {{ tamano(libro.archivoTamano) }}</span>
-            }
-          </div>
-          <h2>
-            <a class="card-link" [routerLink]="['/libros', libro.id]">{{ libro.titulo }}</a>
-          </h2>
-          <p class="muted">{{ libro.autorNombre }} · {{ libro.anioPublicacion }}</p>
-        </header>
-
-        <p class="book-synopsis">
-          {{ libro.sinopsis || 'Ejemplar catalogado en ' + libro.generoEtiqueta + ' (ISBN ' + libro.isbn + ').' }}
+<section id="lectura-digital" class="card shadow-sm overflow-hidden" aria-labelledby="sala-heading">
+  <div class="row g-0 align-items-center">
+    <div class="col-12 col-lg-5">
+      <img
+        class="w-100 h-100 object-fit-cover"
+        style="min-height: 260px;"
+        src="/images/sala-lectura.webp"
+        srcset="/images/sala-lectura.webp 1x, /images/sala-lectura-2x.webp 2x"
+        alt="Libro abierto junto a una tableta de lectura digital sobre un escritorio de roble con luz de mañana"
+        loading="lazy"
+        width="900"
+        height="600"
+      />
+    </div>
+    <div class="col-12 col-lg-7">
+      <div class="card-body p-4 p-lg-5">
+        <span class="text-uppercase fw-bold small text-primary">Sala de lectura digital</span>
+        <h2 id="sala-heading" class="h4 fw-bold mt-1 mb-3">Lee en línea, ajusta la tipografía o descarga el material</h2>
+        <p class="text-body-secondary mb-3">
+          Cada libro puede almacenar su portada optimizada en WebP y un documento adjunto (PDF, texto o imagen)
+          directamente en la base de datos para leerlo desde cualquier dispositivo o descargarlo al instante.
         </p>
 
-        <footer>
-          <a class="btn btn-sm btn-primary" [routerLink]="['/libros', libro.id]">
-            {{ libro.tieneArchivo ? 'Leer y ver' : 'Ver ficha' }}
-          </a>
-          @if (libro.tieneArchivo) {
-            <a class="btn btn-sm btn-secondary" [href]="archivoDownloadUrl(libro)">Descargar</a>
-          }
-          <button
-            type="button"
-            class="btn btn-sm"
-            [disabled]="!libro.disponible || procesandoId() === libro.id"
-            (click)="prestar(libro)"
-          >
-            Prestar
-          </button>
-        </footer>
-      </article>
-    } @empty {
-      <div class="card span-all empty-portal">
-        <p>No hay libros que coincidan con los filtros seleccionados.</p>
-        <button type="button" class="btn btn-secondary" (click)="limpiar()">Mostrar todos</button>
+        <ul class="list-unstyled d-grid gap-2 mb-4 small">
+          <li><i class="bi bi-check2-circle text-success me-2" aria-hidden="true"></i>Conversión automática a <strong>WebP ligero</strong> al subir imágenes desde el navegador.</li>
+          <li><i class="bi bi-check2-circle text-success me-2" aria-hidden="true"></i>Lector integrado con ajuste de tamaño de fuente (<code>A-</code> / <code>A+</code>) y visor PDF.</li>
+          <li><i class="bi bi-check2-circle text-success me-2" aria-hidden="true"></i>Control transaccional de préstamos y devoluciones persistido en PostgreSQL.</li>
+        </ul>
+
+        @if (lecturasDestacadas().length > 0) {
+          <div>
+            <span class="small text-body-secondary d-block mb-2">Lecturas listas ahora:</span>
+            <div class="d-flex flex-wrap gap-2">
+              @for (item of lecturasDestacadas(); track item.id) {
+                <a class="btn btn-sm btn-outline-primary" [routerLink]="['/libros', item.id]">
+                  <i class="bi bi-book me-1" aria-hidden="true"></i>Leer {{ item.titulo }}
+                </a>
+              }
+            </div>
+          </div>
+        }
       </div>
-    }
+    </div>
   </div>
-}
+</section>

@@ -1,10 +1,10 @@
 # 🖥️ Biblioteca UI
 
-Interfaz web en **Angular 22** (standalone components, signals, `@if`/`@for`, Reactive Forms) para gestionar autores, libros, préstamos y devoluciones consumiendo [`biblioteca-api`](../biblioteca-api).
+Interfaz web en **Angular 22** + **Bootstrap 5** (standalone components, signals, `@if`/`@for`, Reactive Forms, skeletons semánticos) para gestionar autores, libros, portadas WebP, lectura digital y préstamos consumiendo [`biblioteca-api`](../biblioteca-api).
 
 ## Pantallas
 
-- **Portal de usuario (`/`)**: landing con buscador, métricas, filtros por género/lectura digital, tarjetas con portadas WebP, lectura directa y descarga.
+- **Portal de usuario (`/`)**: landing con hero ilustrado, métricas, colecciones temáticas, buscador, filtros por género/lectura digital, tarjetas con portadas WebP, sección de lectura digital y footer completo.
 - **Lector y ficha (`/libros/:id`)**: lectura en línea de archivos TXT/MD/PDF/imagen, ajuste de fuente, descarga de portada WebP y archivo adjunto.
 - **Estadísticas (`/panel`)**: resumen del catálogo, últimos registros y libros agotados.
 - **Libros (`/libros`)**: listado de gestión con portadas en miniatura, filtros, préstamos/devoluciones, edición y eliminación (`<dialog>` nativo).

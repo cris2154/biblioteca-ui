@@ -1,26 +1,129 @@
-<header class="topbar">
-  <a class="brand" routerLink="/">📚 Biblioteca</a>
-  <nav aria-label="Principal">
-    <ul>
-      <li><a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Portal</a></li>
-      <li><a routerLink="/libros" routerLinkActive="activo" ariaCurrentWhenActive="page">Libros</a></li>
-      <li><a routerLink="/autores" routerLinkActive="activo" ariaCurrentWhenActive="page">Autores</a></li>
-      <li><a routerLink="/panel" routerLinkActive="activo" ariaCurrentWhenActive="page">Estadísticas</a></li>
-    </ul>
+<header class="sticky-top">
+  <nav class="navbar navbar-expand-lg navbar-dark topbar-bg shadow-sm" aria-label="Principal">
+    <div class="container-xl">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" routerLink="/" (click)="menuAbierto.set(false)">
+        <i class="bi bi-journal-bookmark-fill text-warning" aria-hidden="true"></i>
+        <span>Biblioteca</span>
+      </a>
+
+      <button
+        type="button"
+        class="navbar-toggler"
+        [attr.aria-expanded]="menuAbierto()"
+        aria-controls="nav-principal"
+        aria-label="Abrir menú de navegación"
+        (click)="menuAbierto.set(!menuAbierto())"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div id="nav-principal" class="collapse navbar-collapse" [class.show]="menuAbierto()">
+        <ul class="navbar-nav ms-auto gap-1 mt-2 mt-lg-0">
+          <li class="nav-item">
+            <a class="nav-link px-3 rounded-2" routerLink="/" routerLinkActive="active bg-white text-dark fw-semibold"
+               [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
+              <i class="bi bi-compass me-1" aria-hidden="true"></i>Portal
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link px-3 rounded-2" routerLink="/libros" routerLinkActive="active bg-white text-dark fw-semibold"
+               ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
+              <i class="bi bi-book me-1" aria-hidden="true"></i>Libros
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link px-3 rounded-2" routerLink="/autores" routerLinkActive="active bg-white text-dark fw-semibold"
+               ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
+              <i class="bi bi-people me-1" aria-hidden="true"></i>Autores
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link px-3 rounded-2" routerLink="/panel" routerLinkActive="active bg-white text-dark fw-semibold"
+               ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
+              <i class="bi bi-bar-chart me-1" aria-hidden="true"></i>Estadísticas
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
   </nav>
 </header>
 
-<main class="contenido">
+<main class="container-xl py-4 flex-grow-1">
   <router-outlet />
 </main>
 
-<footer class="pie">Biblioteca · Portal de lectura con Spring Boot + JPA + Angular</footer>
+<footer class="bg-dark text-light mt-5 border-top border-secondary-subtle">
+  <div class="container-xl py-5">
+    <div class="row g-4">
+      <div class="col-12 col-lg-4">
+        <a class="text-white text-decoration-none fw-bold fs-5 d-inline-flex align-items-center gap-2 mb-2" routerLink="/">
+          <i class="bi bi-journal-bookmark-fill text-warning" aria-hidden="true"></i>
+          <span>Biblioteca Digital</span>
+        </a>
+        <p class="text-secondary small mb-0">
+          Portal abierto para explorar el catálogo literario, consultar disponibilidad en estantería,
+          leer documentos digitales en línea y administrar préstamos en tiempo real.
+        </p>
+      </div>
 
-<div class="toasts" aria-live="polite">
+      <div class="col-6 col-md-4 col-lg-2">
+        <h3 class="h6 text-uppercase text-white-50 mb-3">Explorar</h3>
+        <ul class="list-unstyled d-grid gap-2 small mb-0">
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/">Portal de lectura</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/libros">Catálogo y préstamos</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/autores">Directorio de autores</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/panel">Estadísticas en vivo</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <h3 class="h6 text-uppercase text-white-50 mb-3">Publicar y gestionar</h3>
+        <ul class="list-unstyled d-grid gap-2 small mb-0">
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/libros/nuevo">Registrar libro y portada WebP</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/autores/nuevo">Registrar nuevo autor</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/" fragment="lectura-digital">Sala de lectura digital</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/" fragment="colecciones-heading">Colecciones temáticas</a></li>
+        </ul>
+      </div>
+
+      <div class="col-12 col-md-4 col-lg-3">
+        <h3 class="h6 text-uppercase text-white-50 mb-3">Servicio y horarios</h3>
+        <ul class="list-unstyled d-grid gap-2 small text-secondary mb-0">
+          <li><strong class="text-light">Sala física:</strong> Lun–Vie 08:30–20:00 · Sáb 09:00–14:00</li>
+          <li><strong class="text-light">Portal digital:</strong> Lectura y descargas 24/7</li>
+          <li><strong class="text-light">Stack:</strong> Spring Boot 4 + JPA · Angular 22 · Bootstrap 5</li>
+          <li><strong class="text-light">Base de datos:</strong> Portadas WebP y archivos en BD</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-top border-secondary pt-3 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
+      <span>© 2026 Biblioteca Digital · Todos los derechos reservados</span>
+      <span class="d-inline-flex align-items-center gap-2 text-light">
+        <span class="status-dot" aria-hidden="true"></span> Catálogo en línea activo
+      </span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite">
   @for (n of notificaciones.notificaciones(); track n.id) {
-    <div class="toast" [class.toast-error]="n.tipo === 'error'" [class.toast-exito]="n.tipo === 'exito'">
-      <span>{{ n.mensaje }}</span>
-      <button type="button" class="toast-cerrar" aria-label="Cerrar notificación" (click)="notificaciones.cerrar(n.id)">×</button>
+    <div
+      class="toast show align-items-center border-0 text-white"
+      [class.text-bg-success]="n.tipo === 'exito'"
+      [class.text-bg-danger]="n.tipo === 'error'"
+      role="status"
+    >
+      <div class="d-flex">
+        <div class="toast-body">{{ n.mensaje }}</div>
+        <button
+          type="button"
+          class="btn-close btn-close-white me-2 m-auto"
+          aria-label="Cerrar notificación"
+          (click)="notificaciones.cerrar(n.id)"
+        ></button>
+      </div>
     </div>
   }
 </div>

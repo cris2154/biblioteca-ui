@@ -1,137 +1,142 @@
-<header class="page-header">
-  <div>
-    <h1>{{ esEdicion ? 'Editar libro' : 'Nuevo libro' }}</h1>
-    <p class="subtitle">Los campos marcados con * son obligatorios</p>
-  </div>
+<header class="mb-4">
+  <h1 class="h2 fw-bold mb-1">{{ esEdicion ? 'Editar libro' : 'Nuevo libro' }}</h1>
+  <p class="text-body-secondary mb-0">Los campos marcados con * son obligatorios</p>
 </header>
 
-<form class="card form" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
-  <div class="field span-2">
-    <label for="titulo">Título *</label>
-    <input id="titulo" formControlName="titulo" autocomplete="off" />
-    <app-field-error para="titulo" [control]="form.controls.titulo" nombre="El título" />
-  </div>
+<form class="card card-body shadow-sm p-4" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <div class="row g-3">
+    <div class="col-12">
+      <label class="form-label fw-semibold" for="titulo">Título *</label>
+      <input id="titulo" class="form-control" formControlName="titulo" autocomplete="off" />
+      <app-field-error para="titulo" [control]="form.controls.titulo" nombre="El título" />
+    </div>
 
-  <div class="field">
-    <label for="isbn">ISBN *</label>
-    <span class="hint" id="isbn-hint">Ej.: 978-0307474728</span>
-    <input id="isbn" formControlName="isbn" aria-describedby="isbn-hint" autocomplete="off" />
-    <app-field-error para="isbn" [control]="form.controls.isbn" nombre="El ISBN"
-      patron="Use entre 10 y 20 caracteres: dígitos, guiones o X." />
-  </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label fw-semibold" for="isbn">ISBN *</label>
+      <span class="form-text d-block mt-0 mb-1" id="isbn-hint">Ej.: 978-0307474728</span>
+      <input id="isbn" class="form-control" formControlName="isbn" aria-describedby="isbn-hint" autocomplete="off" />
+      <app-field-error para="isbn" [control]="form.controls.isbn" nombre="El ISBN"
+        patron="Use entre 10 y 20 caracteres: dígitos, guiones o X." />
+    </div>
 
-  <div class="field">
-    <label for="anio">Año de publicación *</label>
-    <input id="anio" type="number" formControlName="anioPublicacion" min="1450" [max]="anioActual" />
-    <app-field-error para="anio" [control]="form.controls.anioPublicacion" nombre="El año de publicación" />
-  </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label fw-semibold" for="anio">Año de publicación *</label>
+      <input id="anio" type="number" class="form-control" formControlName="anioPublicacion" min="1450" [max]="anioActual" />
+      <app-field-error para="anio" [control]="form.controls.anioPublicacion" nombre="El año de publicación" />
+    </div>
 
-  <div class="field">
-    <label for="genero">Género *</label>
-    <select id="genero" formControlName="genero">
-      <option value="" disabled>Seleccione…</option>
-      @for (g of generos(); track g.codigo) {
-        <option [value]="g.codigo">{{ g.etiqueta }}</option>
-      }
-    </select>
-    <app-field-error para="genero" [control]="form.controls.genero" nombre="El género" />
-  </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label fw-semibold" for="genero">Género *</label>
+      <select id="genero" class="form-select" formControlName="genero">
+        <option value="" disabled>Seleccione…</option>
+        @for (g of generos(); track g.codigo) {
+          <option [value]="g.codigo">{{ g.etiqueta }}</option>
+        }
+      </select>
+      <app-field-error para="genero" [control]="form.controls.genero" nombre="El género" />
+    </div>
 
-  <div class="field">
-    <label for="autor">Autor *</label>
-    <select id="autor" formControlName="autorId">
-      <option [ngValue]="null" disabled>Seleccione…</option>
-      @for (a of autores(); track a.id) {
-        <option [ngValue]="a.id">{{ a.nombre }}</option>
-      }
-    </select>
-    <app-field-error para="autor" [control]="form.controls.autorId" nombre="El autor" />
-    <a class="link-sm" routerLink="/autores/nuevo">¿No está en la lista? Registrar autor</a>
-  </div>
+    <div class="col-12 col-md-8">
+      <label class="form-label fw-semibold" for="autor">Autor *</label>
+      <select id="autor" class="form-select" formControlName="autorId">
+        <option [ngValue]="null" disabled>Seleccione…</option>
+        @for (a of autores(); track a.id) {
+          <option [ngValue]="a.id">{{ a.nombre }}</option>
+        }
+      </select>
+      <app-field-error para="autor" [control]="form.controls.autorId" nombre="El autor" />
+      <a class="small d-inline-block mt-1" routerLink="/autores/nuevo">¿No está en la lista? Registrar autor</a>
+    </div>
 
-  <div class="field">
-    <label for="stock">Ejemplares en stock *</label>
-    <input id="stock" type="number" formControlName="stock" min="0" max="9999" />
-    <app-field-error para="stock" [control]="form.controls.stock" nombre="El stock" />
-  </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label fw-semibold" for="stock">Ejemplares en stock *</label>
+      <input id="stock" type="number" class="form-control" formControlName="stock" min="0" max="9999" />
+      <app-field-error para="stock" [control]="form.controls.stock" nombre="El stock" />
+    </div>
 
-  <div class="field span-2">
-    <label for="sinopsis">Sinopsis</label>
-    <span class="hint" id="sinopsis-hint">Breve resumen visible en el portal (máximo 1500 caracteres)</span>
-    <textarea id="sinopsis" rows="3" formControlName="sinopsis" aria-describedby="sinopsis-hint"></textarea>
-    <app-field-error para="sinopsis" [control]="form.controls.sinopsis" />
-  </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold" for="sinopsis">Sinopsis</label>
+      <span class="form-text d-block mt-0 mb-1" id="sinopsis-hint">Breve resumen visible en el portal (máximo 1500 caracteres)</span>
+      <textarea id="sinopsis" class="form-control" rows="3" formControlName="sinopsis" aria-describedby="sinopsis-hint"></textarea>
+      <app-field-error para="sinopsis" [control]="form.controls.sinopsis" />
+    </div>
 
-  <fieldset class="upload-box">
-    <legend>Portada (optimizada a WebP)</legend>
-    <label for="portada-file" class="hint">
-      Sube PNG, JPG o WebP; se redimensiona y convierte a WebP ligero para guardarla en la base de datos.
-    </label>
-    <input id="portada-file" type="file" accept="image/*" (change)="alElegirPortada($event)" />
+    <div class="col-12 col-md-6">
+      <fieldset class="upload-box h-100">
+        <legend>Portada (optimizada a WebP)</legend>
+        <label for="portada-file" class="form-text mt-0">
+          Sube PNG, JPG o WebP; se redimensiona y convierte a WebP ligero para guardarla en la base de datos.
+        </label>
+        <input id="portada-file" class="form-control form-control-sm" type="file" accept="image/*" (change)="alElegirPortada($event)" />
 
-    @if (procesandoPortada()) {
-      <p class="muted">Convirtiendo imagen a WebP…</p>
-    } @else if (portadaNueva(); as nueva) {
-      <div class="upload-preview">
-        <img [src]="nueva.previewUrl" alt="Vista previa de portada WebP" width="90" height="125" />
-        <div>
-          <p class="badge badge-ok">
-            {{ nueva.esWebp ? 'Convertida a WebP' : 'Optimizada' }}:
-            {{ tamano(nueva.originalBytes) }} → {{ tamano(nueva.optimizadoBytes) }}
-          </p>
-          <p class="muted">{{ nueva.ancho }}×{{ nueva.alto }} px</p>
-          <button type="button" class="btn btn-sm btn-secondary" (click)="descartarPortadaNueva()">Quitar selección</button>
-        </div>
-      </div>
-    } @else if (libroActual(); as actual) {
-      @if (actual.tienePortada) {
-        <div class="upload-preview">
-          <img [src]="portadaExistenteUrl(actual)" [alt]="'Portada actual de ' + actual.titulo" width="90" height="125" />
-          <div class="acciones">
-            <a class="btn btn-sm btn-secondary" [href]="portadaExistenteUrl(actual, true)">Descargar</a>
-            <button type="button" class="btn btn-sm btn-danger" (click)="eliminarPortadaGuardada()">Eliminar portada</button>
+        @if (procesandoPortada()) {
+          <p class="small text-body-secondary mb-0">Convirtiendo imagen a WebP…</p>
+        } @else if (portadaNueva(); as nueva) {
+          <div class="d-flex gap-3 align-items-center mt-2">
+            <img class="rounded border object-fit-cover" [src]="nueva.previewUrl" alt="Vista previa de portada WebP" width="84" height="114" />
+            <div>
+              <p class="badge text-bg-success mb-1">
+                {{ nueva.esWebp ? 'Convertida a WebP' : 'Optimizada' }}:
+                {{ tamano(nueva.originalBytes) }} → {{ tamano(nueva.optimizadoBytes) }}
+              </p>
+              <p class="small text-body-secondary mb-2">{{ nueva.ancho }}×{{ nueva.alto }} px</p>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="descartarPortadaNueva()">Quitar selección</button>
+            </div>
           </div>
-        </div>
-      }
-    }
-  </fieldset>
+        } @else if (libroActual(); as actual) {
+          @if (actual.tienePortada) {
+            <div class="d-flex gap-3 align-items-center mt-2">
+              <img class="rounded border object-fit-cover" [src]="portadaExistenteUrl(actual)" [alt]="'Portada actual de ' + actual.titulo" width="84" height="114" />
+              <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-outline-secondary" [href]="portadaExistenteUrl(actual, true)">Descargar</a>
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarPortadaGuardada()">Eliminar portada</button>
+              </div>
+            </div>
+          }
+        }
+      </fieldset>
+    </div>
 
-  <fieldset class="upload-box">
-    <legend>Archivo para leer / descargar</legend>
-    <label for="lectura-file" class="hint">
-      Admite PDF, TXT o MD (máx. 3 MB), o imagen (se convierte a WebP). Podrá leerse en línea y descargarse.
-    </label>
-    <input
-      id="lectura-file"
-      type="file"
-      accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown,image/*"
-      (change)="alElegirArchivo($event)"
-    />
+    <div class="col-12 col-md-6">
+      <fieldset class="upload-box h-100">
+        <legend>Archivo para leer / descargar</legend>
+        <label for="lectura-file" class="form-text mt-0">
+          Admite PDF, TXT o MD (máx. 3 MB), o imagen (se convierte a WebP). Podrá leerse en línea y descargarse.
+        </label>
+        <input
+          id="lectura-file"
+          class="form-control form-control-sm"
+          type="file"
+          accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown,image/*"
+          (change)="alElegirArchivo($event)"
+        />
 
-    @if (procesandoArchivo()) {
-      <p class="muted">Optimizando archivo…</p>
-    } @else if (archivoNuevo(); as arch) {
-      <div class="upload-meta">
-        <span class="badge badge-info">{{ arch.nota }}</span>
-        <button type="button" class="btn btn-sm btn-secondary" (click)="descartarArchivoNuevo()">Quitar</button>
-      </div>
-    } @else if (libroActual(); as actual) {
-      @if (actual.tieneArchivo) {
-        <div class="upload-meta">
-          <span>{{ actual.archivoNombre }} ({{ tamano(actual.archivoTamano) }})</span>
-          <div class="acciones">
-            <a class="btn btn-sm btn-secondary" [href]="archivoExistenteUrl(actual)">Descargar</a>
-            <button type="button" class="btn btn-sm btn-danger" (click)="eliminarArchivoGuardado()">Eliminar</button>
+        @if (procesandoArchivo()) {
+          <p class="small text-body-secondary mb-0">Optimizando archivo…</p>
+        } @else if (archivoNuevo(); as arch) {
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+            <span class="badge text-bg-info">{{ arch.nota }}</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="descartarArchivoNuevo()">Quitar</button>
           </div>
-        </div>
-      }
-    }
-  </fieldset>
+        } @else if (libroActual(); as actual) {
+          @if (actual.tieneArchivo) {
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+              <span class="small">{{ actual.archivoNombre }} ({{ tamano(actual.archivoTamano) }})</span>
+              <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-secondary" [href]="archivoExistenteUrl(actual)">Descargar</a>
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarArchivoGuardado()">Eliminar</button>
+              </div>
+            </div>
+          }
+        }
+      </fieldset>
+    </div>
 
-  <div class="form-actions span-2">
-    <a class="btn btn-secondary" routerLink="/libros">Cancelar</a>
-    <button type="submit" class="btn btn-primary" [disabled]="guardando() || procesandoPortada() || procesandoArchivo()">
-      {{ guardando() ? 'Guardando…' : 'Guardar' }}
-    </button>
+    <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+      <a class="btn btn-outline-secondary" routerLink="/libros">Cancelar</a>
+      <button type="submit" class="btn btn-primary" [disabled]="guardando() || procesandoPortada() || procesandoArchivo()">
+        {{ guardando() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
   </div>
 </form>
