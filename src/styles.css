@@ -98,12 +98,10 @@ html {
   color: #fff;
   background: linear-gradient(145deg, #364fc7, #162049);
 }
-.cover-art[data-genero='CIENCIA_FICCION'] { background: linear-gradient(145deg, #0b7285, #1864ab); }
-.cover-art[data-genero='FANTASIA'] { background: linear-gradient(145deg, #5f3dc4, #364fc7); }
-.cover-art[data-genero='TECNOLOGIA'] { background: linear-gradient(145deg, #087f5b, #1e293b); }
-.cover-art[data-genero='POESIA'] { background: linear-gradient(145deg, #9c36b5, #5f3dc4); }
-.cover-art[data-genero='HISTORIA'] { background: linear-gradient(145deg, #b45309, #78350f); }
-.cover-art[data-genero='ENSAYO'] { background: linear-gradient(145deg, #334155, #0f172a); }
+.cover-art[data-estado='DISPONIBLE'] { background: linear-gradient(145deg, #087f5b, #1e293b); }
+.cover-art[data-estado='ALQUILADO'] { background: linear-gradient(145deg, #334ec8, #162049); }
+.cover-art[data-estado='RESERVADO'] { background: linear-gradient(145deg, #b45309, #78350f); }
+.cover-art[data-estado='MANTENIMIENTO'] { background: linear-gradient(145deg, #9f1239, #3b0764); }
 
 .cover-genre { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
 .cover-title { font-size: 1.05rem; line-height: 1.25; }
@@ -193,14 +191,14 @@ html {
     font-weight: 600;
     color: #56637a;
   }
-  .tabla-libros td:nth-of-type(1) { --etiqueta: 'Autor'; }
-  .tabla-libros td:nth-of-type(2) { --etiqueta: 'Género'; }
-  .tabla-libros td:nth-of-type(3) { --etiqueta: 'Año'; }
-  .tabla-libros td:nth-of-type(4) { --etiqueta: 'ISBN'; }
-  .tabla-libros td:nth-of-type(5) { --etiqueta: 'Stock'; }
-  .tabla-autores td:nth-of-type(1) { --etiqueta: 'Nacionalidad'; }
-  .tabla-autores td:nth-of-type(2) { --etiqueta: 'Nacimiento'; }
-  .tabla-autores td:nth-of-type(3) { --etiqueta: 'Libros'; }
+  .tabla-deptos td:nth-of-type(1) { --etiqueta: 'Edificio'; }
+  .tabla-deptos td:nth-of-type(2) { --etiqueta: 'Habitaciones'; }
+  .tabla-deptos td:nth-of-type(3) { --etiqueta: 'Baños'; }
+  .tabla-deptos td:nth-of-type(4) { --etiqueta: 'Precio alquiler'; }
+  .tabla-deptos td:nth-of-type(5) { --etiqueta: 'Estado'; }
+  .tabla-edificios td:nth-of-type(1) { --etiqueta: 'Teléfono'; }
+  .tabla-edificios td:nth-of-type(2) { --etiqueta: 'Encargado'; }
+  .tabla-edificios td:nth-of-type(3) { --etiqueta: 'Departamentos'; }
 }
 
 /* ---------- Diálogo nativo ---------- */

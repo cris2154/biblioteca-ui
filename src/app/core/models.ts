@@ -1,79 +1,77 @@
-export type GeneroLibro =
-  | 'NOVELA'
-  | 'CIENCIA_FICCION'
-  | 'HISTORIA'
-  | 'TECNOLOGIA'
-  | 'POESIA'
-  | 'ENSAYO'
-  | 'FANTASIA';
+export type EstadoDepartamento = 'DISPONIBLE' | 'ALQUILADO' | 'RESERVADO' | 'MANTENIMIENTO';
 
-export interface Autor {
-  id: number;
-  nombre: string;
-  nacionalidad: string;
-  anioNacimiento: number | null;
-  biografia: string | null;
-  totalLibros: number;
+export interface Edificio {
+  idEdificio: number;
+  direccion: string;
+  telefono: string;
+  encargado: string;
+  cantidadDepartamentos: number;
+  departamentosRegistrados: number;
+  departamentosDisponibles: number;
+  tieneFoto: boolean;
+  fotoVersion: string | null;
   creadoEn: string;
 }
 
-export interface AutorRequest {
-  nombre: string;
-  nacionalidad: string;
-  anioNacimiento: number | null;
-  biografia: string | null;
+export interface EdificioRequest {
+  direccion: string;
+  telefono: string;
+  encargado: string;
+  cantidadDepartamentos: number;
 }
 
-export interface Libro {
-  id: number;
-  titulo: string;
-  isbn: string;
-  anioPublicacion: number;
-  genero: GeneroLibro;
-  generoEtiqueta: string;
-  stock: number;
-  disponible: boolean;
-  autorId: number;
-  autorNombre: string;
-  sinopsis: string | null;
-  tienePortada: boolean;
-  portadaVersion: string | null;
-  tieneArchivo: boolean;
-  archivoNombre: string | null;
-  archivoTipo: string | null;
-  archivoTamano: number | null;
+export interface Departamento {
+  idDepartamento: number;
+  cantidadHabitaciones: number;
+  cantidadBanos: number;
+  precioAlquiler: number;
+  estado: EstadoDepartamento;
+  estadoEtiqueta: string;
+  idEdificio: number;
+  edificioDireccion: string;
+  edificioTelefono: string;
+  edificioEncargado: string;
+  descripcion: string | null;
+  tieneFoto: boolean;
+  fotoVersion: string | null;
+  tieneDocumento: boolean;
+  documentoNombre: string | null;
+  documentoTipo: string | null;
+  documentoTamano: number | null;
   creadoEn: string;
   actualizadoEn: string;
 }
 
-export interface LibroRequest {
-  titulo: string;
-  isbn: string;
-  anioPublicacion: number;
-  genero: GeneroLibro;
-  stock: number;
-  autorId: number;
-  sinopsis?: string | null;
+export interface DepartamentoRequest {
+  cantidadHabitaciones: number;
+  cantidadBanos: number;
+  precioAlquiler: number;
+  estado: EstadoDepartamento;
+  idEdificio: number;
+  descripcion?: string | null;
 }
 
-export interface LibroFiltros {
+export interface DepartamentoFiltros {
   q?: string;
-  genero?: GeneroLibro | '';
-  autorId?: number | null;
-  soloDisponibles?: boolean;
+  idEdificio?: number | null;
+  estado?: EstadoDepartamento | '';
+  minHabitaciones?: number | null;
+  minBanos?: number | null;
+  precioMax?: number | null;
 }
 
-export interface GeneroOption {
-  codigo: GeneroLibro;
+export interface EstadoOption {
+  codigo: EstadoDepartamento;
   etiqueta: string;
 }
 
-export interface ResumenBiblioteca {
-  totalLibros: number;
-  librosDisponibles: number;
-  totalEjemplares: number;
-  totalAutores: number;
-  librosConLectura: number;
+export interface ResumenInmuebles {
+  totalEdificios: number;
+  totalDepartamentos: number;
+  departamentosDisponibles: number;
+  departamentosAlquilados: number;
+  conDocumentoDigital: number;
+  precioPromedioDisponible: number;
 }
 
 export interface ApiError {
@@ -83,4 +81,22 @@ export interface ApiError {
   message: string;
   path: string;
   fieldErrors: Record<string, string>;
+}
+
+export const ESTADOS_DEPARTAMENTO: readonly { codigo: EstadoDepartamento; etiqueta: string; icono: string }[] = [
+  { codigo: 'DISPONIBLE', etiqueta: 'Disponible', icono: 'bi-check-circle' },
+  { codigo: 'ALQUILADO', etiqueta: 'Alquilado', icono: 'bi-key' },
+  { codigo: 'RESERVADO', etiqueta: 'Reservado', icono: 'bi-bookmark-check' },
+  { codigo: 'MANTENIMIENTO', etiqueta: 'Mantenimiento', icono: 'bi-tools' },
+];
+
+const BADGE_POR_ESTADO: Record<EstadoDepartamento, string> = {
+  DISPONIBLE: 'text-bg-success',
+  ALQUILADO: 'text-bg-secondary',
+  RESERVADO: 'text-bg-warning',
+  MANTENIMIENTO: 'text-bg-danger',
+};
+
+export function claseBadgeEstado(estado: EstadoDepartamento): string {
+  return BADGE_POR_ESTADO[estado] ?? 'text-bg-secondary';
 }

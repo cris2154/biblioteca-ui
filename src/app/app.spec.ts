@@ -19,7 +19,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.navbar-brand')?.textContent).toContain('Biblioteca');
+    expect(compiled.querySelector('.navbar-brand')?.textContent).toContain('Residencial');
     expect(compiled.querySelectorAll('header nav a.nav-link').length).toBe(4);
   });
 });

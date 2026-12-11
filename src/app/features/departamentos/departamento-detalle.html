@@ -1,0 +1,184 @@
+<nav aria-label="Ruta de navegación" class="mb-3">
+  <ol class="breadcrumb small mb-0">
+    <li class="breadcrumb-item"><a routerLink="/">Portal</a></li>
+    <li class="breadcrumb-item"><a routerLink="/departamentos">Departamentos</a></li>
+    <li class="breadcrumb-item active" aria-current="page">
+      {{ depto() ? 'Departamento #' + depto()!.idDepartamento : 'Detalle' }}
+    </li>
+  </ol>
+</nav>
+
+<p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando ficha del departamento…' : '' }}</p>
+
+@if (cargando()) {
+  <article class="card shadow-sm p-4 skeleton" aria-busy="true" inert aria-hidden="true">
+    <div class="row g-4 align-items-start">
+      <div class="col-12 col-md-5 col-lg-4">
+        <img
+          class="detail-cover rounded-3 w-100"
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          alt=""
+          width="400"
+          height="300"
+        />
+      </div>
+      <div class="col-12 col-md-7 col-lg-8 d-grid gap-3">
+        <div class="d-flex gap-2">
+          <span class="badge text-bg-success">Disponible</span>
+          <span class="badge text-bg-secondary">Edificio</span>
+        </div>
+        <h1>Departamento #1 · Av. Ejemplo</h1>
+        <p class="text-body-secondary">3 habitaciones · 2 baños · S/ 2,500.00 / mes</p>
+        <div class="detail-synopsis">
+          <p>Cargando descripción del inmueble, datos del edificio y encargado responsable.</p>
+        </div>
+      </div>
+    </div>
+  </article>
+} @else if (depto(); as d) {
+  <article class="card shadow-sm p-4 mb-4">
+    <div class="row g-4 align-items-start">
+      <div class="col-12 col-md-5 col-lg-4 d-grid gap-2">
+        @if (d.tieneFoto) {
+          <img
+            class="detail-cover rounded-3 border w-100"
+            [src]="fotoSrc(d)"
+            [alt]="'Foto del departamento #' + d.idDepartamento"
+            fetchpriority="high"
+            width="400"
+            height="300"
+          />
+          <a class="btn btn-sm btn-outline-secondary" [href]="fotoSrc(d, true)">
+            <i class="bi bi-download me-1" aria-hidden="true"></i>Descargar foto WebP
+          </a>
+        } @else {
+          <div class="cover-art detail-cover-placeholder rounded-3" [attr.data-estado]="d.estado" aria-hidden="true">
+            <span class="cover-genre">{{ d.estadoEtiqueta }}</span>
+            <strong class="cover-title">Departamento #{{ d.idDepartamento }}</strong>
+            <span class="cover-author">{{ d.edificioDireccion }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="col-12 col-md-7 col-lg-8">
+        <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
+          <span class="badge rounded-pill" [class]="badgeEstado(d.estado)">{{ d.estadoEtiqueta }}</span>
+          <span class="badge rounded-pill text-bg-light border text-dark">Edificio #{{ d.idEdificio }}</span>
+          <span class="fs-5 fw-bold text-primary ms-auto">{{ d.precioAlquiler | currency:'PEN':'S/ ':'1.2-2' }} / mes</span>
+        </div>
+
+        <h1 class="h2 fw-bold mb-1">Departamento #{{ d.idDepartamento }}</h1>
+        <p class="text-body-secondary mb-3">
+          <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>
+          <a [routerLink]="['/departamentos']" [queryParams]="{ idEdificio: d.idEdificio }">{{ d.edificioDireccion }}</a>
+        </p>
+
+        <div class="row row-cols-2 row-cols-sm-4 g-2 mb-3">
+          <div class="col">
+            <div class="border rounded-3 p-2 bg-light-subtle">
+              <span class="small text-body-secondary d-block">Habitaciones</span>
+              <strong>{{ d.cantidadHabitaciones }}</strong>
+            </div>
+          </div>
+          <div class="col">
+            <div class="border rounded-3 p-2 bg-light-subtle">
+              <span class="small text-body-secondary d-block">Baños</span>
+              <strong>{{ d.cantidadBanos }}</strong>
+            </div>
+          </div>
+          <div class="col">
+            <div class="border rounded-3 p-2 bg-light-subtle">
+              <span class="small text-body-secondary d-block">Encargado</span>
+              <strong class="small">{{ d.edificioEncargado }}</strong>
+            </div>
+          </div>
+          <div class="col">
+            <div class="border rounded-3 p-2 bg-light-subtle">
+              <span class="small text-body-secondary d-block">Teléfono</span>
+              <strong class="small">{{ d.edificioTelefono }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <section class="mb-4">
+          <h2 class="h6 text-uppercase text-body-secondary fw-bold">Descripción</h2>
+          <p class="mb-0">{{ d.descripcion || 'Sin descripción adicional registrada.' }}</p>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-primary"
+                  [disabled]="d.estado === 'ALQUILADO' || d.estado === 'MANTENIMIENTO' || procesando()"
+                  (click)="alquilar()">
+            <i class="bi bi-key me-1" aria-hidden="true"></i>Alquilar
+          </button>
+          <button type="button" class="btn btn-outline-secondary"
+                  [disabled]="d.estado === 'DISPONIBLE' || procesando()"
+                  (click)="liberar()">
+            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Marcar disponible
+          </button>
+          @if (d.tieneDocumento) {
+            <a class="btn btn-outline-primary" [href]="docDownloadUrl(d)">
+              <i class="bi bi-download me-1" aria-hidden="true"></i>Descargar {{ d.documentoNombre }} ({{ tamano(d.documentoTamano) }})
+            </a>
+          }
+          <a class="btn btn-outline-secondary" [routerLink]="['/departamentos', d.idDepartamento, 'editar']">
+            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar / Subir archivos
+          </a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="card shadow-sm p-4" aria-labelledby="lector-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <h2 id="lector-heading" class="h5 fw-bold mb-1">Ficha técnica, plano o contrato adjunto</h2>
+        @if (d.tieneDocumento) {
+          <p class="small text-body-secondary mb-0">{{ d.documentoNombre }} · {{ d.documentoTipo }} · {{ tamano(d.documentoTamano) }}</p>
+        }
+      </div>
+
+      @if (d.tieneDocumento) {
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          @if (textoDoc() !== null) {
+            <div class="btn-group btn-group-sm" role="group" aria-label="Tamaño de letra">
+              <button type="button" class="btn btn-outline-secondary" (click)="ajustarFuente(-2)">A-</button>
+              <button type="button" class="btn btn-outline-secondary" (click)="ajustarFuente(2)">A+</button>
+            </div>
+          }
+          @if (blobRawUrl(); as raw) {
+            <a class="btn btn-sm btn-outline-secondary" [href]="raw" target="_blank" rel="noopener">
+              <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Abrir PDF
+            </a>
+          }
+          <a class="btn btn-sm btn-primary" [href]="docDownloadUrl(d)">
+            <i class="bi bi-download me-1" aria-hidden="true"></i>Descargar
+          </a>
+        </div>
+      }
+    </div>
+
+    <p class="loading-status visually-hidden" role="status">{{ cargandoDoc() ? 'Cargando documento…' : '' }}</p>
+
+    @if (!d.tieneDocumento) {
+      <p class="text-body-secondary mb-0">
+        Este departamento aún no tiene una ficha, plano o contrato adjunto. Puedes subir un PDF, texto (TXT/MD) o imagen desde
+        <a [routerLink]="['/departamentos', d.idDepartamento, 'editar']">Editar departamento</a>.
+      </p>
+    } @else if (cargandoDoc()) {
+      <div class="skeleton reader-skeleton" aria-busy="true" inert aria-hidden="true">
+        <p>Cargando contenido del archivo adjunto del departamento para visualizarlo en pantalla.</p>
+      </div>
+    } @else if (errorDoc()) {
+      <div class="alert alert-danger mb-0" role="alert">{{ errorDoc() }}</div>
+    } @else if (textoDoc(); as texto) {
+      <pre class="lector-texto" [style.font-size.px]="tamanoFuente()">{{ texto }}</pre>
+    } @else if (pdfDocUrl(); as pdfUrl) {
+      <iframe class="lector-pdf" [src]="pdfUrl" [title]="'Documento PDF de departamento ' + d.idDepartamento"></iframe>
+    } @else if (imagenDocUrl(); as imgUrl) {
+      <img class="lector-imagen" [src]="imgUrl" [alt]="'Plano o imagen de departamento ' + d.idDepartamento" />
+    } @else {
+      <p class="text-body-secondary mb-0">Este formato se puede descargar usando el botón superior.</p>
+    }
+  </section>
+}

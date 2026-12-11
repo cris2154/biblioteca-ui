@@ -1,153 +1,150 @@
+import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { debounceTime, forkJoin } from 'rxjs';
-import { GeneroLibro, GeneroOption, Libro, ResumenBiblioteca } from '../../core/models';
-import { LibroService } from '../../core/services/libro.service';
-import { NotificacionService, extraerMensajeError } from '../../core/services/notificacion.service';
-import { formatearBytes } from '../../core/utils/image-optimizer';
-
-const SKELETON_SLOTS = [1, 2, 3, 4, 5, 6];
+import { forkJoin } from 'rxjs';
+import {
+  Departamento,
+  ESTADOS_DEPARTAMENTO,
+  Edificio,
+  EstadoDepartamento,
+  ResumenInmuebles,
+  claseBadgeEstado,
+} from '../../core/models';
+import { DepartamentoService } from '../../core/services/departamento.service';
+import { EdificioService } from '../../core/services/edificio.service';
+import { NotificacionService } from '../../core/services/notificacion.service';
 
 @Component({
   selector: 'app-portal',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [RouterLink, FormsModule, CurrencyPipe],
   templateUrl: './portal.html',
 })
 export class Portal implements OnInit {
-  private readonly libroService = inject(LibroService);
+  private readonly deptoService = inject(DepartamentoService);
+  private readonly edificioService = inject(EdificioService);
   private readonly notificaciones = inject(NotificacionService);
 
-  protected readonly skeletonSlots = SKELETON_SLOTS;
-  protected readonly libros = signal<Libro[]>([]);
-  protected readonly generos = signal<GeneroOption[]>([]);
-  protected readonly resumen = signal<ResumenBiblioteca | null>(null);
+  protected readonly edificios = signal<Edificio[]>([]);
+  protected readonly departamentos = signal<Departamento[]>([]);
+  protected readonly resumen = signal<ResumenInmuebles | null>(null);
   protected readonly cargando = signal(true);
-  protected readonly error = signal<string | null>(null);
+
+  protected readonly filtroTexto = signal('');
+  protected readonly filtroEstado = signal<'TODOS' | EstadoDepartamento>('TODOS');
+  protected readonly filtroEdificio = signal<number | ''>('');
   protected readonly procesandoId = signal<number | null>(null);
-  protected readonly estadoCarga = signal('');
 
-  protected readonly busqueda = new FormControl('', { nonNullable: true });
-  protected readonly generoActivo = signal<GeneroLibro | ''>('');
-  protected readonly soloDisponibles = signal(false);
-  protected readonly soloConLectura = signal(false);
+  protected readonly estadoOpciones = ESTADOS_DEPARTAMENTO;
 
-  private ultimoMensajeCarga = '';
-  private timerCarga: ReturnType<typeof setTimeout> | null = null;
-  private readonly busquedaTexto = signal('');
+  protected readonly skeletonArray = [1, 2, 3, 4, 5, 6];
+  protected readonly skeletonEdificios = [1, 2, 3, 4];
 
-  protected readonly librosVisibles = computed(() => {
-    const filtroTexto = this.busquedaTexto();
-    const genero = this.generoActivo();
-    const disponibles = this.soloDisponibles();
-    const conLectura = this.soloConLectura();
+  protected readonly departamentosFiltrados = computed(() => {
+    const q = this.filtroTexto().trim().toLowerCase();
+    const est = this.filtroEstado();
+    const ed = this.filtroEdificio();
 
-    return this.libros().filter((libro) => {
-      if (genero && libro.genero !== genero) return false;
-      if (disponibles && !libro.disponible) return false;
-      if (conLectura && !libro.tieneArchivo) return false;
-      if (filtroTexto) {
-        const t = filtroTexto.toLowerCase();
-        const coincide =
-          libro.titulo.toLowerCase().includes(t) ||
-          libro.autorNombre.toLowerCase().includes(t) ||
-          libro.isbn.toLowerCase().includes(t);
-        if (!coincide) return false;
-      }
-      return true;
+    return this.departamentos().filter((d) => {
+      if (est !== 'TODOS' && d.estado !== est) return false;
+      if (ed !== '' && d.idEdificio !== Number(ed)) return false;
+      if (!q) return true;
+      return (
+        d.edificioDireccion.toLowerCase().includes(q) ||
+        d.edificioEncargado.toLowerCase().includes(q) ||
+        (d.descripcion ?? '').toLowerCase().includes(q) ||
+        d.estadoEtiqueta.toLowerCase().includes(q) ||
+        String(d.idDepartamento) === q
+      );
     });
   });
 
-  protected readonly lecturasDestacadas = computed(() =>
-    this.libros()
-      .filter((l) => l.tieneArchivo)
-      .slice(0, 3),
-  );
-
   ngOnInit(): void {
-    this.busqueda.valueChanges.pipe(debounceTime(180)).subscribe((v) => this.busquedaTexto.set(v.trim()));
-    this.cargar();
+    this.cargarTodo();
   }
 
-  protected cargar(): void {
+  protected cargarTodo(): void {
     this.cargando.set(true);
-    this.iniciarEstadoCarga('Cargando catálogo de la biblioteca…');
     forkJoin({
-      resumen: this.libroService.resumen(),
-      generos: this.libroService.generos(),
-      libros: this.libroService.listar(),
+      edificios: this.edificioService.listar(),
+      departamentos: this.deptoService.listar(),
+      resumen: this.deptoService.resumen(),
     }).subscribe({
-      next: ({ resumen, generos, libros }) => {
+      next: ({ edificios, departamentos, resumen }) => {
+        this.edificios.set(edificios);
+        this.departamentos.set(departamentos);
         this.resumen.set(resumen);
-        this.generos.set(generos);
-        this.libros.set(libros);
-        this.finalizarCarga();
+        this.cargando.set(false);
       },
       error: (err) => {
-        this.error.set(extraerMensajeError(err));
-        this.finalizarCarga();
+        this.cargando.set(false);
+        this.notificaciones.errorHttp(err);
       },
     });
   }
 
-  protected seleccionarColeccion(genero: GeneroLibro | ''): void {
-    this.generoActivo.set(genero);
-    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  protected seleccionarEstado(estado: 'TODOS' | EstadoDepartamento): void {
+    this.filtroEstado.set(estado);
   }
 
-  protected portadaSrc(libro: Libro): string {
-    return this.libroService.portadaUrl(libro);
+  protected seleccionarEdificio(idEdificio: number | ''): void {
+    this.filtroEdificio.set(this.filtroEdificio() === idEdificio ? '' : idEdificio);
   }
 
-  protected archivoDownloadUrl(libro: Libro): string {
-    return this.libroService.archivoUrl(libro.id, true);
+  protected limpiarFiltros(): void {
+    this.filtroTexto.set('');
+    this.filtroEstado.set('TODOS');
+    this.filtroEdificio.set('');
   }
 
-  protected etiquetaArchivo(libro: Libro): string {
-    if (!libro.archivoTipo) return 'Archivo';
-    if (libro.archivoTipo === 'application/pdf') return 'PDF';
-    if (libro.archivoTipo.startsWith('text/')) return 'Lectura';
-    if (libro.archivoTipo.startsWith('image/')) return 'Imagen';
-    return 'Archivo';
+  protected edificioFoto(e: Edificio): string {
+    return this.edificioService.fotoUrl(e);
   }
 
-  protected tamano(bytes: number | null): string {
-    return formatearBytes(bytes);
+  protected deptoFoto(d: Departamento): string {
+    return this.deptoService.fotoUrl(d);
   }
 
-  protected prestar(libro: Libro): void {
-    this.procesandoId.set(libro.id);
-    this.libroService.prestar(libro.id).subscribe({
+  protected badgeEstado(estado: EstadoDepartamento): string {
+    return claseBadgeEstado(estado);
+  }
+
+  protected alquilar(depto: Departamento): void {
+    this.procesandoId.set(depto.idDepartamento);
+    this.deptoService.alquilar(depto.idDepartamento).subscribe({
       next: (actualizado) => {
-        this.libros.update((lista) => lista.map((l) => (l.id === actualizado.id ? actualizado : l)));
-        this.libroService.resumen().subscribe((r) => this.resumen.set(r));
-        this.notificaciones.exito(`Préstamo registrado: "${libro.titulo}". Quedan ${actualizado.stock}.`);
+        this.actualizarListaLocal(actualizado);
+        this.refrescarResumen();
+        this.notificaciones.exito(`Departamento #${actualizado.idDepartamento} marcado como Alquilado.`);
       },
       error: (err) => this.notificaciones.errorHttp(err),
       complete: () => this.procesandoId.set(null),
     });
   }
 
-  protected limpiar(): void {
-    this.busqueda.setValue('');
-    this.busquedaTexto.set('');
-    this.generoActivo.set('');
-    this.soloDisponibles.set(false);
-    this.soloConLectura.set(false);
+  protected liberar(depto: Departamento): void {
+    this.procesandoId.set(depto.idDepartamento);
+    this.deptoService.liberar(depto.idDepartamento).subscribe({
+      next: (actualizado) => {
+        this.actualizarListaLocal(actualizado);
+        this.refrescarResumen();
+        this.notificaciones.exito(`Departamento #${actualizado.idDepartamento} disponible nuevamente.`);
+      },
+      error: (err) => this.notificaciones.errorHttp(err),
+      complete: () => this.procesandoId.set(null),
+    });
   }
 
-  private iniciarEstadoCarga(mensaje: string): void {
-    if (this.timerCarga) clearTimeout(this.timerCarga);
-    this.timerCarga = setTimeout(() => {
-      const texto = mensaje === this.ultimoMensajeCarga ? `${mensaje}\u00A0` : mensaje;
-      this.ultimoMensajeCarga = texto;
-      this.estadoCarga.set(texto);
-    }, 80);
+  private actualizarListaLocal(actualizado: Departamento): void {
+    this.departamentos.update((lista) =>
+      lista.map((item) => (item.idDepartamento === actualizado.idDepartamento ? actualizado : item)),
+    );
   }
 
-  private finalizarCarga(): void {
-    if (this.timerCarga) clearTimeout(this.timerCarga);
-    this.cargando.set(false);
-    this.estadoCarga.set('');
+  private refrescarResumen(): void {
+    this.deptoService.resumen().subscribe({
+      next: (r) => this.resumen.set(r),
+      error: () => {},
+    });
   }
 }

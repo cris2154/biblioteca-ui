@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { ApiError } from '../models';
 
 export type TipoNotificacion = 'exito' | 'error';
@@ -55,4 +56,15 @@ export function extraerErroresCampo(err: unknown): Record<string, string> {
     return (err.error as Partial<ApiError> | null)?.fieldErrors ?? {};
   }
   return {};
+}
+
+export function aplicarErroresFormulario(form: FormGroup, err: unknown): void {
+  const errores = extraerErroresCampo(err);
+  for (const [campo, msg] of Object.entries(errores)) {
+    const control = form.get(campo);
+    if (control) {
+      control.setErrors({ ...(control.errors ?? {}), servidor: msg });
+      control.markAsTouched();
+    }
+  }
 }

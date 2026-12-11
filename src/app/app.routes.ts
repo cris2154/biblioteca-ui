@@ -3,48 +3,55 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    title: 'Portal | Biblioteca',
+    title: 'Portal | Residencial Gestión',
     loadComponent: () => import('./features/portal/portal').then((m) => m.Portal),
   },
   {
     path: 'panel',
-    title: 'Estadísticas | Biblioteca',
+    title: 'Estadísticas | Residencial Gestión',
     loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
   },
   {
-    path: 'libros',
-    title: 'Gestión de libros | Biblioteca',
-    loadComponent: () => import('./features/libros/libro-list').then((m) => m.LibroList),
+    path: 'departamentos',
+    title: 'Departamentos | Residencial Gestión',
+    loadComponent: () =>
+      import('./features/departamentos/departamento-list').then((m) => m.DepartamentoList),
   },
   {
-    path: 'libros/nuevo',
-    title: 'Nuevo libro | Biblioteca',
-    loadComponent: () => import('./features/libros/libro-form').then((m) => m.LibroForm),
+    path: 'departamentos/nuevo',
+    title: 'Nuevo departamento | Residencial Gestión',
+    loadComponent: () =>
+      import('./features/departamentos/departamento-form').then((m) => m.DepartamentoForm),
   },
   {
-    path: 'libros/:id/editar',
-    title: 'Editar libro | Biblioteca',
-    loadComponent: () => import('./features/libros/libro-form').then((m) => m.LibroForm),
+    path: 'departamentos/:id/editar',
+    title: 'Editar departamento | Residencial Gestión',
+    loadComponent: () =>
+      import('./features/departamentos/departamento-form').then((m) => m.DepartamentoForm),
   },
   {
-    path: 'libros/:id',
-    title: 'Leer libro | Biblioteca',
-    loadComponent: () => import('./features/libros/libro-detalle').then((m) => m.LibroDetalle),
+    path: 'departamentos/:id',
+    title: 'Detalle de departamento | Residencial Gestión',
+    loadComponent: () =>
+      import('./features/departamentos/departamento-detalle').then((m) => m.DepartamentoDetalle),
   },
   {
-    path: 'autores',
-    title: 'Autores | Biblioteca',
-    loadComponent: () => import('./features/autores/autor-list').then((m) => m.AutorList),
+    path: 'edificios',
+    title: 'Edificios | Residencial Gestión',
+    loadComponent: () =>
+      import('./features/edificios/edificio-list').then((m) => m.EdificioList),
   },
   {
-    path: 'autores/nuevo',
-    title: 'Nuevo autor | Biblioteca',
-    loadComponent: () => import('./features/autores/autor-form').then((m) => m.AutorForm),
+    path: 'edificios/nuevo',
+    title: 'Nuevo edificio | Residencial Gestión',
+    loadComponent: () =>
+      import('./features/edificios/edificio-form').then((m) => m.EdificioForm),
   },
   {
-    path: 'autores/:id/editar',
-    title: 'Editar autor | Biblioteca',
-    loadComponent: () => import('./features/autores/autor-form').then((m) => m.AutorForm),
+    path: 'edificios/:id/editar',
+    title: 'Editar edificio | Residencial Gestión',
+    loadComponent: () =>
+      import('./features/edificios/edificio-form').then((m) => m.EdificioForm),
   },
   { path: '**', redirectTo: '' },
 ];

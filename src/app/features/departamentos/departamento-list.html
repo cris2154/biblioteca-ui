@@ -1,0 +1,218 @@
+<section class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Departamentos</h1>
+    <p class="text-body-secondary mb-0">
+      Gestión integral de unidades: habitaciones, baños, alquiler mensual, estado y edificio asignado.
+    </p>
+  </div>
+  <a class="btn btn-primary" routerLink="/departamentos/nuevo">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo departamento
+  </a>
+</section>
+
+<form class="card shadow-sm border-0 mb-4" (ngSubmit)="buscar()">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="filtro-q" class="form-label small fw-semibold mb-1">Buscar</label>
+        <input
+          id="filtro-q"
+          name="q"
+          type="search"
+          class="form-control"
+          placeholder="Dirección, encargado o descripción…"
+          [ngModel]="q()"
+          (ngModelChange)="q.set($event)"
+        />
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label for="filtro-edificio" class="form-label small fw-semibold mb-1">Edificio</label>
+        <select
+          id="filtro-edificio"
+          name="idEdificio"
+          class="form-select"
+          [ngModel]="idEdificio()"
+          (ngModelChange)="idEdificio.set($event === '' ? '' : +$event); buscar()"
+        >
+          <option value="">Todos los edificios</option>
+          @for (e of edificios(); track e.idEdificio) {
+            <option [value]="e.idEdificio">#{{ e.idEdificio }} · {{ e.direccion }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-6 col-sm-6 col-md-2">
+        <label for="filtro-estado" class="form-label small fw-semibold mb-1">Estado</label>
+        <select
+          id="filtro-estado"
+          name="estado"
+          class="form-select"
+          [ngModel]="estado()"
+          (ngModelChange)="estado.set($event); buscar()"
+        >
+          <option value="">Todos</option>
+          @for (est of estados; track est.codigo) {
+            <option [value]="est.codigo">{{ est.etiqueta }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-6 col-md-1">
+        <label for="filtro-hab" class="form-label small fw-semibold mb-1">Hab. mín.</label>
+        <input
+          id="filtro-hab"
+          name="minHabitaciones"
+          type="number"
+          min="1"
+          max="20"
+          class="form-control"
+          [ngModel]="minHabitaciones()"
+          (ngModelChange)="minHabitaciones.set($event === '' || $event === null ? null : +$event)"
+        />
+      </div>
+
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="limpiar()" title="Limpiar filtros">
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+          <span class="visually-hidden">Limpiar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando listado de departamentos…' : '' }}</p>
+
+<div class="card shadow-sm border-0">
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tabla-deptos-caption">
+    @if (cargando()) {
+      <table class="table table-hover align-middle mb-0 tabla tabla-deptos skeleton" aria-busy="true" inert aria-hidden="true">
+        <caption id="tabla-deptos-caption" class="visually-hidden">Listado de departamentos</caption>
+        <thead class="table-light">
+          <tr>
+            <th><span>Departamento</span></th>
+            <th><span>Edificio</span></th>
+            <th><span>Habitaciones</span></th>
+            <th><span>Baños</span></th>
+            <th><span>Alquiler</span></th>
+            <th><span>Estado</span></th>
+            <th><span>Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of skeletonRows; track row) {
+            <tr>
+              <th><span>Departamento #1</span></th>
+              <td><span>Av. Residencial 450</span></td>
+              <td><span>3 hab.</span></td>
+              <td><span>2 baños</span></td>
+              <td><span>S/ 2,400.00</span></td>
+              <td><span class="badge text-bg-success">Disponible</span></td>
+              <td class="acciones"><span class="btn btn-sm btn-outline-primary">Editar</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <table class="table table-hover align-middle mb-0 tabla tabla-deptos">
+        <caption id="tabla-deptos-caption" class="visually-hidden">Listado de departamentos registrados</caption>
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Departamento</th>
+            <th scope="col">Edificio</th>
+            <th scope="col">Habitaciones</th>
+            <th scope="col">Baños</th>
+            <th scope="col">Precio alquiler</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of departamentos(); track d.idDepartamento) {
+            <tr>
+              <th scope="row">
+                <div class="d-flex align-items-center gap-2">
+                  @if (d.tieneFoto) {
+                    <img
+                      class="thumb"
+                      [src]="fotoUrl(d)"
+                      [alt]="'Foto depto #' + d.idDepartamento"
+                      width="48"
+                      height="36"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <div class="thumb d-grid place-items-center bg-light text-secondary" style="inline-size:48px;block-size:36px;" aria-hidden="true">
+                      <i class="bi bi-door-open"></i>
+                    </div>
+                  }
+                  <div>
+                    <a class="fw-semibold text-decoration-none" [routerLink]="['/departamentos', d.idDepartamento]">
+                      Departamento #{{ d.idDepartamento }}
+                    </a>
+                    @if (d.tieneDocumento) {
+                      <span class="badge text-bg-info-subtle text-info-emphasis border border-info-subtle ms-1">
+                        <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Ficha
+                      </span>
+                    }
+                  </div>
+                </div>
+              </th>
+              <td>
+                <span class="fw-medium">{{ d.edificioDireccion }}</span>
+                <span class="d-block small text-body-secondary">Edificio #{{ d.idEdificio }} · {{ d.edificioEncargado }}</span>
+              </td>
+              <td>{{ d.cantidadHabitaciones }}</td>
+              <td>{{ d.cantidadBanos }}</td>
+              <td class="fw-semibold">{{ d.precioAlquiler | currency:'PEN':'S/ ':'1.2-2' }}</td>
+              <td>
+                <span class="badge rounded-pill" [class]="badge(d.estado)">{{ d.estadoEtiqueta }}</span>
+              </td>
+              <td class="acciones">
+                <a class="btn btn-sm btn-outline-primary" [routerLink]="['/departamentos', d.idDepartamento]">Ver</a>
+                @if (d.estado === 'DISPONIBLE' || d.estado === 'RESERVADO') {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-success"
+                    [disabled]="procesandoId() === d.idDepartamento"
+                    (click)="alquilar(d)"
+                  >
+                    Alquilar
+                  </button>
+                } @else if (d.estado === 'ALQUILADO') {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    [disabled]="procesandoId() === d.idDepartamento"
+                    (click)="liberar(d)"
+                  >
+                    Liberar
+                  </button>
+                }
+                <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/departamentos', d.idDepartamento, 'editar']">Editar</a>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  [disabled]="procesandoId() === d.idDepartamento"
+                  (click)="eliminar(d)"
+                >
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-center py-4 text-body-secondary vacio">
+                No se encontraron departamentos con esos criterios.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<app-confirm-dialog />

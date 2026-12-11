@@ -1,0 +1,140 @@
+<section class="mb-3">
+  <nav aria-label="Ruta de navegación" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a routerLink="/">Portal</a></li>
+      <li class="breadcrumb-item"><a routerLink="/edificios">Edificios</a></li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{ esEdicion() ? 'Editar edificio' : 'Nuevo edificio' }}
+      </li>
+    </ol>
+  </nav>
+  <h1 class="h2 fw-bold mb-1">
+    {{ esEdicion() ? 'Editar edificio #' + edificioActual()?.idEdificio : 'Registrar nuevo edificio' }}
+  </h1>
+  <p class="text-body-secondary mb-0">
+    Define la dirección, teléfono de contacto, encargado responsable y cantidad total de departamentos.
+  </p>
+</section>
+
+<p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando datos del edificio…' : '' }}</p>
+
+@if (cargando()) {
+  <div class="card shadow-sm p-4 skeleton" aria-busy="true" inert aria-hidden="true">
+    <h2>Cargando edificio</h2>
+    <p>Obteniendo ficha del edificio seleccionado.</p>
+  </div>
+} @else {
+  <form class="card shadow-sm border-0" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="card-body p-4 d-grid gap-4">
+      <div class="row g-3">
+        <div class="col-12 col-md-8">
+          <label for="direccion" class="form-label fw-semibold">Dirección</label>
+          <input
+            id="direccion"
+            type="text"
+            class="form-control"
+            formControlName="direccion"
+            placeholder="Av. Los Pinos 450, Miraflores"
+          />
+          <app-field-error [control]="form.controls.direccion" para="direccion" nombre="La dirección" />
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="cantidadDepartamentos" class="form-label fw-semibold">Cantidad de departamentos</label>
+          <input
+            id="cantidadDepartamentos"
+            type="number"
+            min="1"
+            max="500"
+            class="form-control"
+            formControlName="cantidadDepartamentos"
+          />
+          <app-field-error
+            [control]="form.controls.cantidadDepartamentos"
+            para="cantidadDepartamentos"
+            nombre="La cantidad de departamentos"
+          />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="encargado" class="form-label fw-semibold">Encargado</label>
+          <input
+            id="encargado"
+            type="text"
+            class="form-control"
+            formControlName="encargado"
+            placeholder="Nombre y apellido del administrador"
+          />
+          <app-field-error [control]="form.controls.encargado" para="encargado" nombre="El encargado" />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="telefono" class="form-label fw-semibold">Teléfono</label>
+          <input
+            id="telefono"
+            type="tel"
+            class="form-control"
+            formControlName="telefono"
+            placeholder="+51 987 654 321"
+          />
+          <app-field-error
+            [control]="form.controls.telefono"
+            para="telefono"
+            nombre="El teléfono"
+            patron="Ingresa entre 6 y 25 dígitos o símbolos + ( ) -"
+          />
+        </div>
+      </div>
+
+      <fieldset class="upload-box">
+        <legend><i class="bi bi-image me-1" aria-hidden="true"></i>Foto de fachada del edificio (auto WebP → BD)</legend>
+        <p class="small text-body-secondary mb-1">
+          La imagen se redimensiona y convierte automáticamente a <strong>WebP</strong> en tu navegador antes de guardarse en la base de datos.
+        </p>
+        <input
+          id="foto-edificio"
+          type="file"
+          accept="image/*"
+          class="form-control form-control-sm"
+          (change)="onFotoSeleccionada($event)"
+          [disabled]="optimizandoFoto() || guardando()"
+        />
+        @if (optimizandoFoto()) {
+          <span class="small text-primary">Convirtiendo fachada a WebP…</span>
+        }
+        @if (infoFotoWebp(); as info) {
+          <span class="small text-success fw-medium">{{ info }}</span>
+        }
+        @if (fotoPreviewUrl(); as preview) {
+          <div class="d-flex align-items-center gap-3 mt-1">
+            <img [src]="preview" alt="Vista previa fachada WebP" class="rounded border" width="120" height="90" style="object-fit: cover;" />
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="quitarFotoSeleccionada()">
+              Quitar nueva foto
+            </button>
+          </div>
+        } @else if (edificioActual()?.tieneFoto) {
+          <div class="d-flex align-items-center gap-3 mt-1">
+            <img
+              [src]="fotoActualUrl(edificioActual()!)"
+              alt="Fachada actual en base de datos"
+              class="rounded border"
+              width="120"
+              height="90"
+              style="object-fit: cover;"
+            />
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarFotoGuardada()" [disabled]="guardando()">
+              Eliminar foto actual
+            </button>
+          </div>
+        }
+      </fieldset>
+
+      <div class="d-flex flex-wrap justify-content-end gap-2 pt-2 border-top">
+        <a class="btn btn-outline-secondary" routerLink="/edificios">Cancelar</a>
+        <button type="submit" class="btn btn-primary px-4" [disabled]="guardando() || optimizandoFoto()">
+          {{ guardando() ? 'Guardando…' : (esEdicion() ? 'Guardar cambios' : 'Registrar edificio') }}
+        </button>
+      </div>
+    </div>
+  </form>
+}

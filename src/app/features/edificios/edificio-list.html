@@ -1,0 +1,137 @@
+<section class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Edificios</h1>
+    <p class="text-body-secondary mb-0">
+      Directorio de propiedades administradas: dirección, teléfono, encargado y capacidad total de departamentos.
+    </p>
+  </div>
+  <a class="btn btn-primary" routerLink="/edificios/nuevo">
+    <i class="bi bi-building-add me-1" aria-hidden="true"></i>Nuevo edificio
+  </a>
+</section>
+
+<form class="card shadow-sm border-0 mb-4" (ngSubmit)="buscar()">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-8">
+        <label for="buscar-edificio" class="form-label small fw-semibold mb-1">Buscar edificio</label>
+        <input
+          id="buscar-edificio"
+          name="q"
+          type="search"
+          class="form-control"
+          placeholder="Dirección, encargado o teléfono…"
+          [ngModel]="q()"
+          (ngModelChange)="q.set($event)"
+        />
+      </div>
+      <div class="col-12 col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Buscar</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="limpiar()" [disabled]="!q()">Limpiar</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando edificios…' : '' }}</p>
+
+<div class="card shadow-sm border-0">
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tabla-edificios-caption">
+    @if (cargando()) {
+      <table class="table table-hover align-middle mb-0 tabla tabla-edificios skeleton" aria-busy="true" inert aria-hidden="true">
+        <caption id="tabla-edificios-caption" class="visually-hidden">Listado de edificios</caption>
+        <thead class="table-light">
+          <tr>
+            <th><span>Edificio / Dirección</span></th>
+            <th><span>Teléfono</span></th>
+            <th><span>Encargado</span></th>
+            <th><span>Departamentos</span></th>
+            <th><span>Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of skeletonRows; track row) {
+            <tr>
+              <th><span>#1 · Av. Residencial 120</span></th>
+              <td><span>+51 987 654 321</span></td>
+              <td><span>Encargado Principal</span></td>
+              <td><span>4 / 8 departamentos</span></td>
+              <td class="acciones"><span class="btn btn-sm btn-outline-primary">Ver deptos</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <table class="table table-hover align-middle mb-0 tabla tabla-edificios">
+        <caption id="tabla-edificios-caption" class="visually-hidden">Edificios registrados</caption>
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Edificio / Dirección</th>
+            <th scope="col">Teléfono</th>
+            <th scope="col">Encargado</th>
+            <th scope="col">Capacidad / Departamentos</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of edificios(); track e.idEdificio) {
+            <tr>
+              <th scope="row">
+                <div class="d-flex align-items-center gap-2">
+                  @if (e.tieneFoto) {
+                    <img
+                      class="thumb"
+                      [src]="fotoUrl(e)"
+                      [alt]="'Fachada edificio #' + e.idEdificio"
+                      width="48"
+                      height="36"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <div class="thumb d-grid place-items-center bg-light text-secondary" style="inline-size:48px;block-size:36px;" aria-hidden="true">
+                      <i class="bi bi-building"></i>
+                    </div>
+                  }
+                  <div>
+                    <span class="fw-semibold d-block">{{ e.direccion }}</span>
+                    <span class="small text-body-secondary mono">ID #{{ e.idEdificio }}</span>
+                  </div>
+                </div>
+              </th>
+              <td>{{ e.telefono }}</td>
+              <td>{{ e.encargado }}</td>
+              <td>
+                <span class="fw-semibold">{{ e.departamentosRegistrados }} / {{ e.cantidadDepartamentos }}</span>
+                <span class="badge text-bg-success-subtle text-success-emphasis border border-success-subtle ms-2">
+                  {{ e.departamentosDisponibles }} disp.
+                </span>
+              </td>
+              <td class="acciones">
+                <a class="btn btn-sm btn-outline-primary" [routerLink]="['/departamentos']" [queryParams]="{ idEdificio: e.idEdificio }">
+                  Ver deptos
+                </a>
+                <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/edificios', e.idEdificio, 'editar']">Editar</a>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  [disabled]="procesandoId() === e.idEdificio"
+                  (click)="eliminar(e)"
+                >
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center py-4 text-body-secondary vacio">
+                No se encontraron edificios registrados.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<app-confirm-dialog />

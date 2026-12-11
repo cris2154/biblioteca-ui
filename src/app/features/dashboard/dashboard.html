@@ -1,115 +1,139 @@
-<header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<section class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div>
-    <h1 class="h2 fw-bold mb-1">Estadísticas de la biblioteca</h1>
-    <p class="text-body-secondary mb-0">Estado actual del catálogo, stock y lecturas digitales</p>
+    <h1 class="h2 fw-bold mb-1">Estadísticas inmobiliarias</h1>
+    <p class="text-body-secondary mb-0">
+      Resumen general de edificios, disponibilidad, ocupación y rentas mensuales registradas.
+    </p>
   </div>
-  <a class="btn btn-primary" routerLink="/libros/nuevo">
-    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo libro
-  </a>
-</header>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" routerLink="/edificios/nuevo">Nuevo edificio</a>
+    <a class="btn btn-primary" routerLink="/departamentos/nuevo">Nuevo departamento</a>
+  </div>
+</section>
 
 <p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando estadísticas…' : '' }}</p>
 
 @if (cargando()) {
-  <div class="skeleton" aria-busy="true" inert aria-hidden="true">
-    <section class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
-      @for (s of [1, 2, 3, 4, 5]; track s) {
-        <div class="col">
-          <article class="card card-body shadow-sm h-100">
-            <span class="stat-label small text-body-secondary">Indicador</span>
-            <strong class="stat-value fs-2">00</strong>
-          </article>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4 skeleton" aria-busy="true" inert aria-hidden="true">
+    @for (s of skeletonStats; track s) {
+      <div class="col">
+        <div class="card shadow-sm border-0 p-3">
+          <span class="stat-label small text-body-secondary">Indicador</span>
+          <strong class="stat-value fs-3 mt-1">100</strong>
         </div>
-      }
-    </section>
-    <div class="row g-4">
-      @for (c of [1, 2]; track c) {
-        <div class="col-12 col-md-6">
-          <section class="card shadow-sm h-100">
-            <div class="card-body">
-              <h2 class="h5 fw-bold mb-3">Cargando listado</h2>
-              <ul class="list-group list-group-flush">
-                <li class="list-group-item px-0">Elemento uno de muestra</li>
-                <li class="list-group-item px-0">Elemento dos de muestra</li>
-                <li class="list-group-item px-0">Elemento tres de muestra</li>
-              </ul>
-            </div>
-          </section>
-        </div>
-      }
+      </div>
+    }
+  </div>
+} @else if (resumen(); as r) {
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4">
+    <div class="col">
+      <div class="card shadow-sm border-0 p-3 h-100">
+        <span class="small text-body-secondary">Edificios</span>
+        <strong class="fs-2 fw-bold text-primary">{{ r.totalEdificios }}</strong>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card shadow-sm border-0 p-3 h-100">
+        <span class="small text-body-secondary">Departamentos</span>
+        <strong class="fs-2 fw-bold">{{ r.totalDepartamentos }}</strong>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card shadow-sm border-0 p-3 h-100">
+        <span class="small text-body-secondary">Disponibles</span>
+        <strong class="fs-2 fw-bold text-success">{{ r.departamentosDisponibles }}</strong>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card shadow-sm border-0 p-3 h-100">
+        <span class="small text-body-secondary">Alquilados</span>
+        <strong class="fs-2 fw-bold text-secondary">{{ r.departamentosAlquilados }}</strong>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card shadow-sm border-0 p-3 h-100">
+        <span class="small text-body-secondary">Renta promedio disp.</span>
+        <strong class="fs-4 fw-bold text-primary">{{ r.precioPromedioDisponible | currency:'PEN':'S/ ':'1.0-0' }}</strong>
+        <span class="small text-body-secondary">{{ r.conDocumentoDigital }} fichas digitales en BD</span>
+      </div>
     </div>
   </div>
-} @else if (error()) {
-  <div class="alert alert-danger" role="alert">{{ error() }}</div>
-} @else {
-  @if (resumen(); as r) {
-    <section class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4" aria-label="Indicadores">
-      <div class="col">
-        <article class="card card-body shadow-sm h-100">
-          <span class="small text-body-secondary">Títulos</span>
-          <strong class="fs-2">{{ r.totalLibros }}</strong>
-        </article>
-      </div>
-      <div class="col">
-        <article class="card card-body shadow-sm h-100">
-          <span class="small text-body-secondary">Títulos disponibles</span>
-          <strong class="fs-2 text-success">{{ r.librosDisponibles }}</strong>
-        </article>
-      </div>
-      <div class="col">
-        <article class="card card-body shadow-sm h-100">
-          <span class="small text-body-secondary">Ejemplares en sala</span>
-          <strong class="fs-2">{{ r.totalEjemplares }}</strong>
-        </article>
-      </div>
-      <div class="col">
-        <article class="card card-body shadow-sm h-100">
-          <span class="small text-body-secondary">Autores</span>
-          <strong class="fs-2">{{ r.totalAutores }}</strong>
-        </article>
-      </div>
-      <div class="col">
-        <article class="card card-body shadow-sm h-100">
-          <span class="small text-body-secondary">Con lectura digital</span>
-          <strong class="fs-2 text-primary">{{ r.librosConLectura }}</strong>
-        </article>
-      </div>
-    </section>
-  }
 
   <div class="row g-4">
-    <div class="col-12 col-md-6">
-      <section class="card shadow-sm h-100">
-        <div class="card-body">
-          <h2 class="h5 fw-bold mb-3">Últimos libros registrados</h2>
-          <ul class="list-group list-group-flush">
-            @for (libro of recientes(); track libro.id) {
-              <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
-                <a class="text-decoration-none fw-medium" [routerLink]="['/libros', libro.id]">{{ libro.titulo }}</a>
-                <span class="small text-body-secondary">{{ libro.autorNombre }}</span>
-              </li>
+    <div class="col-12 col-lg-6">
+      <section class="card shadow-sm border-0 h-100" aria-labelledby="ocupacion-heading">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 id="ocupacion-heading" class="h5 fw-bold mb-0">Capacidad por edificio</h2>
+            <a class="small text-decoration-none" routerLink="/edificios">Ver edificios</a>
+          </div>
+          <div class="d-grid gap-3">
+            @for (e of edificios(); track e.idEdificio) {
+              <div class="border rounded-3 p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <div>
+                    <a class="fw-semibold text-decoration-none" [routerLink]="['/departamentos']" [queryParams]="{ idEdificio: e.idEdificio }">
+                      #{{ e.idEdificio }} · {{ e.direccion }}
+                    </a>
+                    <span class="d-block small text-body-secondary">
+                      Encargado: {{ e.encargado }} · Tel: {{ e.telefono }}
+                    </span>
+                  </div>
+                  <span class="badge text-bg-light border text-dark">
+                    {{ e.departamentosRegistrados }} / {{ e.cantidadDepartamentos }}
+                  </span>
+                </div>
+                <div class="progress" style="height: 8px;" role="progressbar" [attr.aria-valuenow]="porcentajeOcupacion(e)" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar" [style.width.%]="porcentajeOcupacion(e)"></div>
+                </div>
+              </div>
             } @empty {
-              <li class="list-group-item px-0 text-body-secondary">Aún no hay libros registrados.</li>
+              <p class="text-body-secondary mb-0">No hay edificios registrados.</p>
             }
-          </ul>
+          </div>
         </div>
       </section>
     </div>
 
-    <div class="col-12 col-md-6">
-      <section class="card shadow-sm h-100">
-        <div class="card-body">
-          <h2 class="h5 fw-bold mb-3">Sin ejemplares disponibles</h2>
+    <div class="col-12 col-lg-6">
+      <section class="card shadow-sm border-0 h-100" aria-labelledby="recientes-heading">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 id="recientes-heading" class="h5 fw-bold mb-0">Unidades recientes</h2>
+            <a class="small text-decoration-none" routerLink="/departamentos">Ver todos</a>
+          </div>
           <ul class="list-group list-group-flush">
-            @for (libro of sinStock(); track libro.id) {
+            @for (d of recientes(); track d.idDepartamento) {
               <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
-                <a class="text-decoration-none fw-medium" [routerLink]="['/libros', libro.id, 'editar']">{{ libro.titulo }}</a>
-                <span class="badge rounded-pill text-bg-danger">Agotado</span>
+                <div>
+                  <a class="fw-semibold text-decoration-none" [routerLink]="['/departamentos', d.idDepartamento]">
+                    Depto #{{ d.idDepartamento }} · {{ d.edificioDireccion }}
+                  </a>
+                  <span class="d-block small text-body-secondary">
+                    {{ d.cantidadHabitaciones }} hab. · {{ d.cantidadBanos }} baños · {{ d.precioAlquiler | currency:'PEN':'S/ ':'1.2-2' }}
+                  </span>
+                </div>
+                <span class="badge rounded-pill" [class]="badge(d.estado)">{{ d.estadoEtiqueta }}</span>
               </li>
             } @empty {
-              <li class="list-group-item px-0 text-body-secondary">Todos los títulos tienen stock. 🎉</li>
+              <li class="list-group-item px-0 text-body-secondary">Sin departamentos registrados.</li>
             }
           </ul>
+
+          @if (enMantenimiento().length > 0) {
+            <hr />
+            <h3 class="h6 fw-bold mb-2">Reservados o en mantenimiento ({{ enMantenimiento().length }})</h3>
+            <div class="d-flex flex-wrap gap-2">
+              @for (m of enMantenimiento(); track m.idDepartamento) {
+                <a
+                  class="btn btn-sm btn-outline-secondary"
+                  [routerLink]="['/departamentos', m.idDepartamento]"
+                >
+                  Depto #{{ m.idDepartamento }} ({{ m.estadoEtiqueta }})
+                </a>
+              }
+            </div>
+          }
         </div>
       </section>
     </div>

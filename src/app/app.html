@@ -2,8 +2,8 @@
   <nav class="navbar navbar-expand-lg navbar-dark topbar-bg shadow-sm" aria-label="Principal">
     <div class="container-xl">
       <a class="navbar-brand fw-bold d-flex align-items-center gap-2" routerLink="/" (click)="menuAbierto.set(false)">
-        <i class="bi bi-journal-bookmark-fill text-warning" aria-hidden="true"></i>
-        <span>Biblioteca</span>
+        <i class="bi bi-buildings-fill text-warning" aria-hidden="true"></i>
+        <span>Residencial Gestión</span>
       </a>
 
       <button
@@ -26,15 +26,15 @@
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link px-3 rounded-2" routerLink="/libros" routerLinkActive="active bg-white text-dark fw-semibold"
+            <a class="nav-link px-3 rounded-2" routerLink="/departamentos" routerLinkActive="active bg-white text-dark fw-semibold"
                ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
-              <i class="bi bi-book me-1" aria-hidden="true"></i>Libros
+              <i class="bi bi-door-open me-1" aria-hidden="true"></i>Departamentos
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link px-3 rounded-2" routerLink="/autores" routerLinkActive="active bg-white text-dark fw-semibold"
+            <a class="nav-link px-3 rounded-2" routerLink="/edificios" routerLinkActive="active bg-white text-dark fw-semibold"
                ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
-              <i class="bi bi-people me-1" aria-hidden="true"></i>Autores
+              <i class="bi bi-building me-1" aria-hidden="true"></i>Edificios
             </a>
           </li>
           <li class="nav-item">
@@ -58,50 +58,50 @@
     <div class="row g-4">
       <div class="col-12 col-lg-4">
         <a class="text-white text-decoration-none fw-bold fs-5 d-inline-flex align-items-center gap-2 mb-2" routerLink="/">
-          <i class="bi bi-journal-bookmark-fill text-warning" aria-hidden="true"></i>
-          <span>Biblioteca Digital</span>
+          <i class="bi bi-buildings-fill text-warning" aria-hidden="true"></i>
+          <span>Residencial Gestión</span>
         </a>
         <p class="text-secondary small mb-0">
-          Portal abierto para explorar el catálogo literario, consultar disponibilidad en estantería,
-          leer documentos digitales en línea y administrar préstamos en tiempo real.
+          Plataforma inmobiliaria para administrar edificios y departamentos en alquiler:
+          capacidad por edificio, encargado, habitaciones, baños, renta mensual, fotos WebP y contratos digitales en línea.
         </p>
       </div>
 
       <div class="col-6 col-md-4 col-lg-2">
         <h3 class="h6 text-uppercase text-white-50 mb-3">Explorar</h3>
         <ul class="list-unstyled d-grid gap-2 small mb-0">
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/">Portal de lectura</a></li>
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/libros">Catálogo y préstamos</a></li>
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/autores">Directorio de autores</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/">Portal inmobiliario</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/departamentos">Catálogo de departamentos</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/edificios">Directorio de edificios</a></li>
           <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/panel">Estadísticas en vivo</a></li>
         </ul>
       </div>
 
       <div class="col-6 col-md-4 col-lg-3">
-        <h3 class="h6 text-uppercase text-white-50 mb-3">Publicar y gestionar</h3>
+        <h3 class="h6 text-uppercase text-white-50 mb-3">Gestión y archivos</h3>
         <ul class="list-unstyled d-grid gap-2 small mb-0">
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/libros/nuevo">Registrar libro y portada WebP</a></li>
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/autores/nuevo">Registrar nuevo autor</a></li>
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/" fragment="lectura-digital">Sala de lectura digital</a></li>
-          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/" fragment="colecciones-heading">Colecciones temáticas</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/departamentos/nuevo">Registrar departamento + WebP</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/edificios/nuevo">Registrar edificio</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/" fragment="edificios-destacados">Edificios administrados</a></li>
+          <li><a class="link-light link-opacity-75-hover text-decoration-none" routerLink="/" fragment="documentos-digitales">Fichas y contratos en BD</a></li>
         </ul>
       </div>
 
       <div class="col-12 col-md-4 col-lg-3">
-        <h3 class="h6 text-uppercase text-white-50 mb-3">Servicio y horarios</h3>
+        <h3 class="h6 text-uppercase text-white-50 mb-3">Proyecto y autor</h3>
         <ul class="list-unstyled d-grid gap-2 small text-secondary mb-0">
-          <li><strong class="text-light">Sala física:</strong> Lun–Vie 08:30–20:00 · Sáb 09:00–14:00</li>
-          <li><strong class="text-light">Portal digital:</strong> Lectura y descargas 24/7</li>
+          <li><strong class="text-light">Autor:</strong> HUAMANI YATACO, CRISTHIAN FELIX</li>
+          <li><strong class="text-light">Modelo:</strong> Edificio · Departamento (1:N)</li>
           <li><strong class="text-light">Stack:</strong> Spring Boot 4 + JPA · Angular 22 · Bootstrap 5</li>
-          <li><strong class="text-light">Base de datos:</strong> Portadas WebP y archivos en BD</li>
+          <li><strong class="text-light">Almacenamiento:</strong> WebP y adjuntos binarios en BD</li>
         </ul>
       </div>
     </div>
 
     <div class="border-top border-secondary pt-3 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
-      <span>© 2026 Biblioteca Digital · Todos los derechos reservados</span>
+      <span>© 2026 Residencial Gestión · Huamani Yataco, Cristhian Felix</span>
       <span class="d-inline-flex align-items-center gap-2 text-light">
-        <span class="status-dot" aria-hidden="true"></span> Catálogo en línea activo
+        <span class="status-dot" aria-hidden="true"></span> Portal inmobiliario activo
       </span>
     </div>
   </div>

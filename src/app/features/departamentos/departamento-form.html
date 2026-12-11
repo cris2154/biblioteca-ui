@@ -1,0 +1,178 @@
+<section class="mb-3">
+  <nav aria-label="Ruta de navegación" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a routerLink="/">Portal</a></li>
+      <li class="breadcrumb-item"><a routerLink="/departamentos">Departamentos</a></li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{ esEdicion() ? 'Editar departamento' : 'Nuevo departamento' }}
+      </li>
+    </ol>
+  </nav>
+  <h1 class="h2 fw-bold mb-1">
+    {{ esEdicion() ? 'Editar departamento #' + deptoActual()?.idDepartamento : 'Registrar nuevo departamento' }}
+  </h1>
+  <p class="text-body-secondary mb-0">
+    Completa habitaciones, baños, precio mensual, estado y edificio al que pertenece la unidad.
+  </p>
+</section>
+
+<p class="loading-status visually-hidden" role="status">{{ cargando() ? 'Cargando datos del departamento…' : '' }}</p>
+
+@if (cargando()) {
+  <div class="card shadow-sm p-4 skeleton" aria-busy="true" inert aria-hidden="true">
+    <h2>Cargando formulario</h2>
+    <p>Obteniendo listado de edificios y parámetros del departamento.</p>
+  </div>
+} @else if (edificios().length === 0) {
+  <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <strong>No hay edificios registrados todavía.</strong>
+      Crea primero un edificio para poder asignarle departamentos.
+    </div>
+    <a class="btn btn-warning" routerLink="/edificios/nuevo">Registrar edificio</a>
+  </div>
+} @else {
+  <form class="card shadow-sm border-0" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="card-body p-4 d-grid gap-4">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label for="idEdificio" class="form-label fw-semibold">Edificio (idEdificio)</label>
+          <select id="idEdificio" class="form-select" formControlName="idEdificio">
+            @for (e of edificios(); track e.idEdificio) {
+              <option [ngValue]="e.idEdificio">
+                #{{ e.idEdificio }} · {{ e.direccion }} ({{ e.departamentosRegistrados }}/{{ e.cantidadDepartamentos }} ocupados)
+              </option>
+            }
+          </select>
+          <app-field-error [control]="form.controls.idEdificio" para="idEdificio" nombre="El edificio" />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="estado" class="form-label fw-semibold">Estado</label>
+          <select id="estado" class="form-select" formControlName="estado">
+            @for (est of estados; track est.codigo) {
+              <option [value]="est.codigo">{{ est.etiqueta }}</option>
+            }
+          </select>
+          <app-field-error [control]="form.controls.estado" para="estado" nombre="El estado" />
+        </div>
+
+        <div class="col-12 col-sm-4">
+          <label for="cantidadHabitaciones" class="form-label fw-semibold">Cantidad de habitaciones</label>
+          <input id="cantidadHabitaciones" type="number" min="1" max="20" class="form-control" formControlName="cantidadHabitaciones" />
+          <app-field-error [control]="form.controls.cantidadHabitaciones" para="cantidadHabitaciones" nombre="La cantidad de habitaciones" />
+        </div>
+
+        <div class="col-12 col-sm-4">
+          <label for="cantidadBanos" class="form-label fw-semibold">Cantidad de baños</label>
+          <input id="cantidadBanos" type="number" min="1" max="15" class="form-control" formControlName="cantidadBanos" />
+          <app-field-error [control]="form.controls.cantidadBanos" para="cantidadBanos" nombre="La cantidad de baños" />
+        </div>
+
+        <div class="col-12 col-sm-4">
+          <label for="precioAlquiler" class="form-label fw-semibold">Precio de alquiler (S/ mensual)</label>
+          <input id="precioAlquiler" type="number" step="0.01" min="1" max="999999.99" class="form-control" formControlName="precioAlquiler" />
+          <app-field-error [control]="form.controls.precioAlquiler" para="precioAlquiler" nombre="El precio de alquiler" />
+        </div>
+
+        <div class="col-12">
+          <label for="descripcion" class="form-label fw-semibold">Descripción del departamento (opcional)</label>
+          <textarea
+            id="descripcion"
+            rows="3"
+            class="form-control"
+            formControlName="descripcion"
+            placeholder="Distribución, piso, vista, cochera, áreas comunes incluidas…"
+          ></textarea>
+          <app-field-error [control]="form.controls.descripcion" para="descripcion" nombre="La descripción" />
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <fieldset class="upload-box h-100">
+            <legend><i class="bi bi-image me-1" aria-hidden="true"></i>Foto del departamento (auto WebP → BD)</legend>
+            <p class="small text-body-secondary mb-1">
+              Sube JPG, PNG o WebP. Se redimensionará y convertirá a <strong>WebP</strong> antes de guardarse en la base de datos.
+            </p>
+            <input
+              id="foto-depto"
+              type="file"
+              accept="image/*"
+              class="form-control form-control-sm"
+              (change)="onFotoSeleccionada($event)"
+              [disabled]="optimizandoFoto() || guardando()"
+            />
+            @if (optimizandoFoto()) {
+              <span class="small text-primary">Convirtiendo imagen a WebP…</span>
+            }
+            @if (infoFotoWebp(); as info) {
+              <span class="small text-success fw-medium">{{ info }}</span>
+            }
+            @if (fotoPreviewUrl(); as preview) {
+              <div class="d-flex align-items-center gap-3 mt-1">
+                <img [src]="preview" alt="Vista previa WebP" class="rounded border" width="110" height="80" style="object-fit: cover;" />
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="quitarFotoSeleccionada()">
+                  Quitar nueva foto
+                </button>
+              </div>
+            } @else if (deptoActual()?.tieneFoto) {
+              <div class="d-flex align-items-center gap-3 mt-1">
+                <img
+                  [src]="fotoActualUrl(deptoActual()!)"
+                  alt="Foto actual en base de datos"
+                  class="rounded border"
+                  width="110"
+                  height="80"
+                  style="object-fit: cover;"
+                />
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarFotoGuardada()" [disabled]="guardando()">
+                  Eliminar foto actual
+                </button>
+              </div>
+            }
+          </fieldset>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <fieldset class="upload-box h-100">
+            <legend><i class="bi bi-file-earmark-arrow-up me-1" aria-hidden="true"></i>Ficha técnica, plano o contrato</legend>
+            <p class="small text-body-secondary mb-1">
+              Acepta <strong>PDF, TXT, Markdown (.md) o imagen</strong> (máx. 5 MB) para lectura en línea y descarga.
+            </p>
+            <input
+              id="doc-depto"
+              type="file"
+              accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown,image/*"
+              class="form-control form-control-sm"
+              (change)="onDocumentoSeleccionado($event)"
+              [disabled]="guardando()"
+            />
+            @if (documentoArchivo(); as doc) {
+              <span class="small text-success fw-medium">
+                Listo para subir: {{ doc.name }} ({{ tamano(doc.size) }})
+              </span>
+            } @else if (deptoActual()?.tieneDocumento) {
+              <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                <span class="small">{{ deptoActual()!.documentoNombre }} ({{ tamano(deptoActual()!.documentoTamano) }})</span>
+                <a class="btn btn-sm btn-outline-primary" [href]="docDownloadUrl(deptoActual()!)">Descargar</a>
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarDocumentoGuardado()" [disabled]="guardando()">
+                  Eliminar archivo
+                </button>
+              </div>
+            }
+          </fieldset>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-end gap-2 pt-2 border-top">
+        <a class="btn btn-outline-secondary" [routerLink]="deptoActual() ? ['/departamentos', deptoActual()!.idDepartamento] : ['/departamentos']">
+          Cancelar
+        </a>
+        <button type="submit" class="btn btn-primary px-4" [disabled]="guardando() || optimizandoFoto()">
+          {{ guardando() ? 'Guardando…' : (esEdicion() ? 'Guardar cambios' : 'Registrar departamento') }}
+        </button>
+      </div>
+    </div>
+  </form>
+}
